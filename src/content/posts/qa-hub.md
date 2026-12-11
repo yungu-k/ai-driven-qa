@@ -33,13 +33,13 @@ description: 4월부터 TC 작성, 버그 등록, QA Report, 고친 버그의 TC
 
 ## 혼자 쓰던 자동화가 여섯 개 쌓였다
 
-QA Hub의 메뉴 여섯 개는 모두 이 블로그에 한 번씩 쓴 자동화에서 왔다.
+QA Hub의 메뉴 여섯 개는 모두 다른 글에 한 번씩 쓴 자동화에서 왔다.
 
 | 먼저 쓴 글 | 그때 자동화한 일 | QA Hub 메뉴 |
 | --- | --- | --- |
-| [디자인 시안에서 TC 600개까지](/posts/tc-design-automation/) · [티켓 산문 대신 코드 diff를 읽는다](/posts/diff-driven-tc/) | 시안과 코드 변경을 읽고 규칙대로 TC 쓰기 | TC 작성 |
+| [Test Case 설계 자동화](/posts/tc-design-automation/) · [티켓 산문 대신 코드 diff를 읽는다](/posts/diff-driven-tc/) | 기획서와 코드 변경을 읽고 규칙대로 TC 쓰기 | TC 작성 |
 | [버그 한 건 쓰는 데 5분에서 1분으로](/posts/bug-report-automation/) | TC 행을 재료로 Jira 버그 쓰기 | Bug 등록 |
-| [데이터에서 PDF까지, 사람은 서명만 한다](/posts/qa-report-automation/) | 시트와 Jira를 모아 Sign-off Report 만들기 | QA Report |
+| [Raw Data에서 PDF까지, 사람은 확인만 한다](/posts/qa-report-automation/) | 시트와 Jira를 모아 Sign-off Report 만들기 | QA Report |
 | [티켓은 완료인데 TC는 Fail](/posts/regression-and-status-sync/) | 버그가 닫히면 TC 결과를 Pass로 고치기 | Close 확인 |
 | [600건 알람을 누락 0으로 분류하기](/posts/live-issue-triage/) | 운영 알람과 로그를 AI로 분류하기 | 로그 분석 |
 | [테스트 1,160건으로 무인 키오스크를 지켰다](/posts/kiosk-automation-infra/) | 장비·서버 API와 화면을 자동 테스트로 지키기 | 자동화 결과 |
@@ -126,7 +126,7 @@ TC 작성 화면에서 꼭 채울 칸은 하나다. Jira 티켓 번호를 넣는
 
 작은 함정도 있었다. JQL에서 이슈 유형을 한국어 이름으로 쓰면(`type = 작업`) 결과가 0건이고, 영어 이름으로 쓰면(`type = Task`) 나온다. 그래서 도움말 예시를 영어로 바꿨다. 검색 결과가 0건이면 유형을 영어 이름으로 바꿔 보라고 안내한다.
 
-화면 설계가 있는 프로젝트라면 Figma 링크도 넣는다. 그러면 서버가 Figma에서 그 화면의 구조 정보와 화면 이미지를 받아 작업 폴더에 둔다. 구조 정보는 화면을 이루는 상자와 글자의 목록이다. AI는 티켓, 소스와 함께 그 화면을 읽고 TC를 설계한다. Figma 시안을 읽고 TC를 쓰는 일은 [디자인 시안에서 TC 600개까지](/posts/tc-design-automation/)에서 해 오던 일이다. 화면의 구성과 순서는 구조 정보로 잡는다. 구조 정보에서 글자 칸이 `title` 같은 이름으로만 나오는 곳은 화면 이미지를 보고 채운다. Figma 링크는 만든 TC의 Comment 칸 마지막 줄에도 붙여서, TC를 수행하는 사람이 바로 열어 볼 수 있다.
+화면 설계가 있는 프로젝트라면 Figma 링크도 넣는다. 그러면 서버가 Figma에서 그 화면의 구조 정보와 화면 이미지를 받아 작업 폴더에 둔다. 구조 정보는 화면을 이루는 상자와 글자의 목록이다. AI는 티켓, 소스와 함께 그 화면을 읽고 TC를 설계한다. Figma 기획서를 읽고 TC를 쓰는 일은 [Test Case 설계 자동화](/posts/tc-design-automation/)에서 해 오던 일이다. 화면의 구성과 순서는 구조 정보로 잡는다. 구조 정보에서 글자 칸이 `title` 같은 이름으로만 나오는 곳은 화면 이미지를 보고 채운다. Figma 링크는 만든 TC의 Comment 칸 마지막 줄에도 붙여서, TC를 수행하는 사람이 바로 열어 볼 수 있다.
 
 ### 검토: 꼭 정해야 하는 것만 사람에게
 

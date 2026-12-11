@@ -12,9 +12,9 @@ description: AI 팀원 둘을 실제로 대화시키려다 Windows에서 막혔�
 
 > 기획자 세션과 Technical Writer 세션을 같은 PC에서 띄우고 서로 말을 걸게 했다. 그 과정에서 알아낸 건 "왜 native Windows에선 안 되는가"였다.
 
-## 배경 — 팀원은 넷인데, 서로 말을 못 한다
+## 배경
 
-이 블로그에서 [AI 팀원 4부작](/posts/ai-planner-teammate/)을 쓰는 동안 팀원은 넷으로 늘었다. 기획자·QA·개발자·Technical Writer. 그런데 넷 다 나를 거쳐야만 대화했다. 기획자가 만든 핸드오프를 내가 복사해서 TW 세션에 붙여넣고, TW의 리뷰를 다시 복사해서 기획자에게 붙여넣는다.
+[AI 팀원 4부작](/posts/ai-planner-teammate/)을 쓰는 동안 팀원은 넷으로 늘었다. 기획자·QA·개발자·Technical Writer. 그런데 넷 다 나를 거쳐야만 대화했다. 기획자가 만든 핸드오프를 내가 복사해서 TW 세션에 붙여넣고, TW의 리뷰를 다시 복사해서 기획자에게 붙여넣는다.
 
 넷이 주고받을 수 있는 대화 방향은 열두 개고, 그 열두 개가 전부 내 손을 거친다. **팀원이 넷이면 내가 우체국이 된다.**
 
@@ -22,7 +22,7 @@ Claude Code에는 이걸 없애 줄 기능이 이미 있었다. 2.1.224에서 �
 
 이 글은 그게 왜 안 되는지 실행파일을 열어서 확인하고, WSL2로 옮겨 실제로 왕복시킨 기록이다. Claude Code 설치법은 다루지 않는다.
 
-## 원리 — 세션 하나에 우편함 파일 하나
+## 원리
 
 먼저 구조부터. 세션이 하나 뜰 때마다 **자기 앞으로 온 메시지를 받을 우편함을 파일로 하나 만든다.** 다른 세션은 그 파일을 열어서 말을 건다. 파일이 곧 주소다.
 
@@ -33,7 +33,7 @@ Claude Code에는 이걸 없애 줄 기능이 이미 있었다. 2.1.224에서 �
 
 서버도, 포트도, 로그인도 없다. 같은 리눅스 사용자 계정 안에서 파일 하나를 공유하는 방식이다. 파일 앞의 `s`는 소켓(socket), 권한 `600`은 본인만 읽고 쓸 수 있다는 뜻이다.
 
-명부는 따로 관리된다. `~/.claude/sessions/<PID>.json`에 `name`(=`@`으로 부를 주소)과 `messagingSocketPath`(=그 이름이 가리키는 우편함)가 들어 있다. 이름 → 명부 → 우편함 순으로 찾아간다.
+명부는 따로 관리된다. `~/.claude/sessions/<PID>.json`에 `name`(`@`으로 부를 주소)과 `messagingSocketPath`(그 이름이 가리키는 우편함)가 들어 있다. 이름, 명부, 우편함 순으로 찾아간다.
 
 <figure class="not-prose my-8">
 <div style="overflow-x:auto">
@@ -60,7 +60,7 @@ Claude Code에는 이걸 없애 줄 기능이 이미 있었다. 2.1.224에서 �
 <figcaption class="mt-2 text-center text-sm text-muted-foreground">화살표는 명부에서 출발한다. 소켓 파일에서 출발하지 않는다.</figcaption>
 </figure>
 
-## 반전 — 우편함은 떴는데 대화가 안 됐다
+## 반전
 
 TW 세션을 자동으로 띄우려고 백그라운드 프로세스로 기동했다. 소켓 파일은 정상으로 생겼다. 그런데 목록에 안 잡혔다.
 
@@ -79,7 +79,7 @@ $ ls /run/user/1000/cc-socks/     $ ls ~/.claude/sessions/
 
 덤으로 하나 더 나왔다. 나흘 뒤 PC를 껐다 켠 다음 세션 폴더를 봤더니, 정상 종료한 세션들의 파일은 전부 정리돼 있는데 좀비의 파일만 그대로 남아 있었다. 부팅을 못 끝낸 세션은 자기 뒷정리도 못 한다. 그리고 그날 소켓 디렉토리에는 명부 없는 소켓이 또 하나 떠 있었다. 이 현상은 한 번 겪고 마는 사고가 아니다.
 
-## 이유 — 깜빡한 게 아니라 전제가 리눅스다
+## 이유 - 깜빡한 게 아니라 전제가 리눅스다
 
 그럼 Windows에선 왜 안 되나. 배포 파일부터가 답을 말하고 있었다.
 
@@ -114,7 +114,7 @@ Docker 컨테이너 안에서 띄우는 것도 해볼 수 있었지만, 터미�
 
 Windows에서 흉내내는 대신 진짜 리눅스 커널로 옮겼다. 대가는 개발 환경이 둘로 쪼개진다는 것이다. 편집기는 Windows 쪽에 두고 세션은 WSL 안에서 도니, 프로젝트가 `/mnt/c`를 건너다니게 된다.
 
-## 결과 — 첫 왕복에 인사말을 보내지 않았다
+## 결과
 
 WSL2 Ubuntu에 옮기고 터미널 둘을 열었다. `claude -n planner`, `claude -n tw`.
 
@@ -140,4 +140,4 @@ WSL2 Ubuntu에 옮기고 터미널 둘을 열었다. `claude -n planner`, `claud
 
 다음은 진짜 일감이다. 밀려 있는 **PDF 이슈 Report 개선**을 기획자·개발자·QA 세션에 통째로 넘긴다. 그때 잴 건 하나다. 한 건을 끝내는 동안 사람이 몇 번 중계했나.
 
-[^1]: [Claude Code CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) — 2.1.224 "Added cross-session `SendMessage`: Claude sessions message each other on any machine", 2.1.232 "Type `@` in prompt to mention Claude session by name".
+[^1]: [Claude Code CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md): 2.1.224 "Added cross-session `SendMessage`: Claude sessions message each other on any machine", 2.1.232 "Type `@` in prompt to mention Claude session by name".

@@ -16,7 +16,7 @@ description: 무인 키오스크 앱을 Web UI와 API 두 트랙으로 자동 �
 
 무인 키오스크는 현금과 칩을 사람 없이 주고받는다. 그 말은, 잘못된 응답 하나가 곧 현금 사고라는 뜻이다. 실제로 어떤 API는 **음수 금액을 넣어도 `200 OK`로 통과**시키고 있었다. 그리고 아무도 그걸 매 Release마다 손으로 확인하지 못했다. 화면 32개 × 검증 수백 건을 사람이 매번 돌리는 건 불가능하니까.
 
-그래서 두 트랙(Web UI + API) 자동 검증 인프라를 세웠다. 지금 규모는 이렇다:
+그래서 두 트랙(Web UI와 API) 자동 검증 인프라를 세웠다. 지금 규모는 이렇다:
 
 <figure class="not-prose my-6 rounded-xl border border-border bg-muted/40 p-4" role="img" aria-label="산출물 규모 통계 카드. API 자동화는 1,160 테스트로 1,133 PASS와 27 manual-required, fail 0. Web UI 자동화는 2기종 32화면 128 spec. 자동 검출하고 수정한 production 부정합은 5종.">
   <div class="flex flex-wrap gap-3 text-xs">
@@ -41,15 +41,15 @@ description: 무인 키오스크 앱을 Web UI와 API 두 트랙으로 자동 �
 | API | 모듈별 응답 계약·에러 코드 정합 | vitest + supertest + zod |
 
 <figure class="not-prose my-6 rounded-xl border border-border bg-muted/40 p-4" role="img" aria-label="Orchestrator 5단계 파이프라인 도식. 소스 clone, 테스트 생성, 실행, Report, 티켓 등록이 순서대로 이어진다. 테스트 생성과 실행 단계는 Web UI 트랙(Playwright)과 API 트랙(vitest+zod) 두 갈래로 나뉘어 병렬로 진행된 뒤, Report 단계에서 다시 합쳐진다. 전 과정이 한 번의 명령으로 반복된다.">
-  <figcaption class="text-xs font-semibold text-muted-foreground">Orchestrator: 한 번의 명령으로 도는 5단계, 가운데서 두 트랙으로 갈라진다</figcaption>
+  <figcaption class="text-xs font-semibold text-muted-foreground">Orchestrator: 한 번의 명령으로 도는 5단계, 가운데서 두 트랙으로 나뉜다</figcaption>
   <div class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 text-xs">
     <span class="rounded-lg border border-border bg-background/60 px-3 py-2 text-muted-foreground">① 소스 clone</span>
     <span aria-hidden="true" class="text-muted-foreground">→</span>
     <div class="rounded-lg border border-accent/60 bg-accent/5 p-2">
       <p class="mb-1.5 text-center text-[10px] text-muted-foreground">② 생성 → ③ 실행 <span class="text-accent">(두 트랙 병렬)</span></p>
       <div class="flex flex-col gap-1.5">
-        <span class="rounded-md border border-border bg-background/60 px-2 py-1 text-foreground">Web UI · Playwright <span class="text-muted-foreground">— 32화면</span></span>
-        <span class="rounded-md border border-border bg-background/60 px-2 py-1 text-foreground">API · vitest+zod <span class="text-muted-foreground">— 18모듈</span></span>
+        <span class="rounded-md border border-border bg-background/60 px-2 py-1 text-foreground">Web UI · Playwright <span class="text-muted-foreground">· 32화면</span></span>
+        <span class="rounded-md border border-border bg-background/60 px-2 py-1 text-foreground">API · vitest+zod <span class="text-muted-foreground">· 18모듈</span></span>
       </div>
     </div>
     <span aria-hidden="true" class="text-muted-foreground">→</span>
@@ -116,10 +116,10 @@ it("칩 지급 — 음수 금액은 400", async () => {
 
 ## 자동화가 실제로 잡아낸 결함
 
-- **응답 타입 불일치:** 일부 endpoint가 숫자여야 할 상태값을 문자열로 반환 → 프런트 비교 로직 우회 가능. 전수 number로 통일.
-- **입력 검증 부재:** 음수·누락·null 파라미터가 모두 200으로 통과 → 검증 도입으로 400 정상화.
-- **Content-Type 누락:** 한 endpoint만 text/plain 반환 → 거래 흐름 파싱 실패 원인. 수정 확인.
-- **접근성 위반:** 버튼 라벨·이미지 대체텍스트 누락 등 자동 검출.
+- **응답 타입 불일치:** 일부 endpoint가 숫자여야 할 상태값을 문자열로 반환해, 그 값이 프런트 비교 로직을 우회할 수 있었다. 전수 number로 통일했다.
+- **입력 검증 부재:** 음수·누락·null 파라미터가 모두 200으로 통과했다. 검증을 도입해 400으로 정상화했다.
+- **Content-Type 누락:** 한 endpoint만 text/plain을 반환했고, 이것이 거래 흐름 파싱 실패의 원인이었다. 수정을 확인했다.
+- **접근성 위반:** 버튼 라벨·이미지 대체텍스트 누락 등을 자동으로 검출했다.
 
 ## 겪은 문제와 해결
 
@@ -127,14 +127,14 @@ it("칩 지급 — 음수 금액은 400", async () => {
 
 디바이스 없는 환경에서 Mock 응답으로 테스트하다 보니 Mock과 실제 하드웨어 응답이 미묘하게 달랐다.
 
-- **해결:** 에러 코드 카탈로그를 단일 출처로 정리하고, Mock에 시나리오 트리거를 심어 정상/에러 경로를 모두 재현. 발견한 부정합은 검출에 그치지 않고 코드 수정까지 연결.
-- **그 뒤(2026-09):** Mock 체계 자체를 실물 응답을 기록해 재생하는 record & replay 방식으로 다시 지었다. 손으로 만든 응답 0건. 같은 스위트를 실물과 mock 양쪽에 돌려 결과가 같은지 확인하는 것까지가 원칙이 됐다. 부정합을 겪어 본 결론이다.
+- **해결:** 에러 코드 카탈로그를 단일 출처로 정리하고, Mock에 시나리오 트리거를 심어 정상/에러 경로를 모두 재현했다. 발견한 부정합은 검출에 그치지 않고 코드 수정까지 연결했다.
+- **그 뒤(2026-09):** Mock 체계 자체를 실물 응답을 기록해 재생하는 record & replay 방식으로 다시 지었다. 손으로 만든 응답은 0건이다. 같은 스위트를 실물과 mock 양쪽에 돌려 결과가 같은지 확인하는 것까지가 원칙이 됐다. 부정합을 겪어 본 결론이다.
 
 ### 2. 늘 떠 있던 실패 → 통과 기준선
 
 초기엔 fail이 20건 넘게 쌓였는데, 점검 결과 단 하나도 실제 운영 결함이 아니었다(Mock 한계·타이밍). 늘 떠 있는 실패는 Regression 신호를 가리는 noise다.
 
-- **해결:** 환경 한계 케이스를 manual-required로 분리하고, 안정적으로 통과하는 spec만 통과 기준선으로 묶어 Regression 게이트 신뢰도 확보.
+- **해결:** 환경 한계 케이스를 manual-required로 분리하고, 안정적으로 통과하는 spec만 통과 기준선으로 묶어 Regression 게이트 신뢰도를 확보했다.
 
 | | 초기 | 정리 후 |
 | --- | --- | --- |
@@ -146,13 +146,13 @@ it("칩 지급 — 음수 금액은 400", async () => {
 
 실 키오스크에 의존하면 장비 점유·전원 상태에 자동화가 묶였다.
 
-- **해결:** 앱을 로컬에서 직접 기동하도록 전환. 실 장비는 최종 sanity check에만 사용.
+- **해결:** 앱을 로컬에서 직접 기동하도록 전환했다. 실 장비는 최종 sanity check에만 사용한다.
 
 ### 4. 비기술 사용자 접근성
 
 CLI는 운영·비개발 인원이 쓰기 어려웠다.
 
-- **해결:** 브라우저에서 모듈 그룹을 골라 실행하고 실시간 로그·결과를 보는 [Runner Web UI](/posts/api-runner-web-ui)를 추가.
+- **해결:** 브라우저에서 모듈 그룹을 골라 실행하고 실시간 로그·결과를 보는 [Runner Web UI](/posts/api-runner-web-ui)를 추가했다.
 
 ## 핵심 교훈
 

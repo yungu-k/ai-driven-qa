@@ -16,7 +16,7 @@ description: 올해 OpenAI·Anthropic·Microsoft가 연달아 「하네스 엔�
 
 흐름이 빠르다. 2월에 OpenAI가 「Harness engineering」이라는 제목의 글을 냈고, 3월에 Anthropic이 장기 실행 에이전트의 하네스 설계 실험을 공개했고, 7월에 Microsoft는 아예 「Harness」라는 이름의 런타임을 출시했다. 세 회사가 반년 사이에 같은 단어를 오피셜로 채택했다.
 
-정의는 OpenAI 글이 제일 명료하다. 하네스 엔지니어링은 **모델이 아니라 모델을 둘러싼 환경을 설계해서 에이전트의 출력을 끌어올리는 일**이다. 진행이 더딘 이유를 모델의 무능에서 찾기 쉽지만, 실제로는 환경이 덜 정의돼 있어서라는 것이다. 도구가 없고, 경계가 없고, 검증이 없어서. 같은 글에 컨텍스트 엔지니어링과의 구분도 나온다. 컨텍스트 엔지니어링이 「에이전트에게 무엇을 보여줄 것인가」라면, 하네스 엔지니어링은 **「시스템이 무엇을 막고, 재고, 고칠 것인가」**다.
+정의는 OpenAI 글이 제일 명료하다. 하네스 엔지니어링은 **모델이 아니라 모델을 둘러싼 환경을 설계해서 에이전트의 출력을 끌어올리는 일**이다. 진행이 더딘 이유를 모델의 무능에서 찾기 쉽지만, 실제로는 환경이 덜 정의돼 있어서라는 것이다. 도구가 없고, 경계가 없고, 검증이 없어서. 같은 글에 컨텍스트 엔지니어링과의 구분도 나온다. 컨텍스트 엔지니어링이 「에이전트에게 무엇을 보여줄 것인가」라면, 하네스 엔지니어링은 「**시스템이 무엇을 막고, 재고, 고칠 것인가**」다.
 
 막고, 재고, 고친다. QA 직무 기술서에서 본 것 같은 문장이다.
 
@@ -45,7 +45,7 @@ description: 올해 OpenAI·Anthropic·Microsoft가 연달아 「하네스 엔�
 
 이렇게 겹치는 게 우연으로 보이지 않는다. 하네스 엔지니어링 밑바탕에 깔린 생각은 이것이다. **일한 쪽이 스스로 한 보고를 믿지 않고, 따로 확인하는 장치를 둔다.** 이건 AI 때문에 새로 생긴 원칙이 아니다. 개발자가 자기 코드를 스스로 통과시키지 못하게 하려고 QA가 따로 생겼다. QA는 했다고 말한 것과 실제로 된 것이 다르다는 걸 안다. 그래서 결과물을 직접 열어 본다. 검사가 실패를 실패라고 말할 수 있는지부터 확인한다. QA가 수십 년 동안 사람에게 써 온 원칙이다. 이제 대상만 사람에서 에이전트로 바뀌었다.
 
-그래서 이 블로그의 태그를 다시 보면, 단어가 없었을 뿐 절반이 하네스 엔지니어링 사례집이다. 그 태그는 확증편향 구조 보정, 세션 간 관측, 역할 경계, 통과 의심이다.
+그래서 내 글에 붙은 태그를 다시 보면, 단어가 없었을 뿐 절반이 하네스 엔지니어링 사례집이다. 그 태그는 확증편향 구조 보정, 세션 간 관측, 역할 경계, 통과 의심이다.
 
 물론 거리도 있다. 저쪽은 하네스를 수만 명이 쓰는 제품과 런타임으로 만들고 있고, 내 것은 다섯 세션짜리 수공업이다. 규모가 주는 문제(컨텍스트 압축, 세션 간 핸드오프 아티팩트)는 내가 이제 막 만나기 시작한 구간이라, 저 글들은 예습에 가깝다.
 
@@ -53,8 +53,8 @@ description: 올해 OpenAI·Anthropic·Microsoft가 연달아 「하네스 엔�
 
 찾아 읽은 것 중 기업 오피셜만 남긴다.
 
-- **OpenAI**: [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) (2026.02). 글쓴이 Ryan Lopopolo. 용어 정의의 출발점. 「1,000페이지 매뉴얼 대신 지도를 줘라」부터 100줄짜리 AGENTS.md 운용까지 실무 디테일이 많다
-- **Anthropic**: [Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps) (2026.03). 기획·생성·평가 3역 하네스 실험. 자기 평가의 실패 양상 서술이 특히 정확하다
+- **OpenAI**: [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) (2026.02). 글쓴이 Ryan Lopopolo. 용어 정의의 출발점이다. 「1,000페이지 매뉴얼 대신 지도를 줘라」부터 100줄짜리 AGENTS.md 운용까지 실무 디테일이 많다
+- **Anthropic**: [Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps) (2026.03). 기획·생성·평가 3역 하네스 실험이다. 자기 평가의 실패 양상 서술이 특히 정확하다
 - **Microsoft**: [The Microsoft Agent Framework Harness is now released](https://devblogs.microsoft.com/agent-framework/the-microsoft-agent-framework-harness-is-now-released/) (2026.07). 하네스를 런타임 제품으로 냈다. 도구 루프·컨텍스트 압축·승인·텔레메트리가 기본 탑재 목록에 다 있다
 
 ---

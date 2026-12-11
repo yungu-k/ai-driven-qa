@@ -103,7 +103,7 @@ Figma 갱신을 사람 없이 돌리는 데서 같은 문제를 두 번 만났�
 
 ## 참고 자료
 
-- **Slashdot**: [Several Meta Employees Have Started Calling Themselves 'AI Builders'](https://tech.slashdot.org/story/26/02/20/1815253/several-meta-employees-have-started-calling-themselves-ai-builders) (2026.02). Business Insider 보도 요약
+- **Slashdot**: [Several Meta Employees Have Started Calling Themselves 'AI Builders'](https://tech.slashdot.org/story/26/02/20/1815253/several-meta-employees-have-started-calling-themselves-ai-builders) (2026.02). Business Insider 보도를 요약한 기사다
 - **The San Francisco Standard**: ['Engineer' is so 2025. In AI land, everyone's a 'builder' now](https://sfstandard.com/2026/03/05/engineer-2025-ai-land-everyone-s-builder-now/) (2026.03)
 - **Lenny's Newsletter**: [Why LinkedIn is replacing PMs](https://www.lennysnewsletter.com/p/why-linkedin-is-replacing-pms) (2025.12)
 
