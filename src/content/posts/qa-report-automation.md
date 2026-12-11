@@ -96,7 +96,3 @@ description: QA Reporting을 데이터 수집→집계→시트→PDF→메일 �
 - AI는 Raw Data 기반으로만 작성(시트·Jira 실존 값, 유추 금지)하고, 최종 결과는 사람의 판단이 들어간다. AI-Native를 지향해도 최종적인 의사 결정까지 맡길 수는 없다.
 
 이 글에서 쓴 Report 규격과 PDF Report HTML 템플릿은 [qa-spec-kit의 QA_REPORT.md](https://github.com/yungu-k/qa-spec-kit/blob/main/QA_REPORT.md)에 공개해 두었다. 템플릿(§11.4)은 실제로 발행한 Sign-off Report에서 데이터와 고객사 정보만 걷어 낸 뼈대이고, Hotfix·현장 Report도 같은 뼈대를 쓴다.
-
----
-
-→ 전체 여정에서 이 글의 위치: [QA 자동화 여정기](/posts/repetition-to-ai-judgment-to-human/) (Phase 3)

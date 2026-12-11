@@ -82,4 +82,4 @@ Regression 실행이 '명령어를 아는 사람'에서 '버튼을 누를 수 �
 
 ---
 
-→ 몇 달 뒤의 리뉴얼: [프레임워크를 안 쓴다던 결정을 몇 달 만에 뒤집었다](/posts/api-runner-renewal/) · 전체 여정에서 이 글의 위치: [QA 자동화 여정기](/posts/repetition-to-ai-judgment-to-human/) (Phase 7)
+→ 몇 달 뒤의 리뉴얼: [프레임워크를 안 쓴다던 결정을 몇 달 만에 뒤집었다](/posts/api-runner-renewal/)

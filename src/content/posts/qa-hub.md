@@ -13,7 +13,7 @@ description: 4월부터 TC 작성, 버그 등록, QA Report, 고친 버그의 TC
 
 > 4월부터 QA 업무를 하나씩 AI로 자동화했다. TC 작성, 버그 등록, QA Report, 고친 버그의 TC를 Pass로 돌리는 일이 차례로 내 손을 떠났다. 그런데 이 자동화들은 대부분 내 PC에서만 돌았다. 그래서 QA 팀이 같이 쓰는 사내 웹 도구 하나로 모았다. 이름은 QA Hub다. 이제 QA 동료 누구나 TC 작성부터 Report까지 이 도구에서 할 수 있다. 내 PC에서는 AI가 낸 결과를 내가 눈으로 보고 리뷰 후 수정했다. QA Hub에서는 서버가 AI의 결과를 먼저 검사하고, 사람은 꼭 정해야 할 것만 정한다. 서버가 무엇을 어떻게 검사하는지는 아래에 기능마다 적었다.
 
-올해 4월 첫 자동화 글을 쓴 뒤로 반년 넘게 QA Workflow를 AI와 함께 다시 설계했다. 하나의 Figma 기획 문서에서 TC를 작성하는 일은 5일에서 2~3시간으로 줄었다(TC 리뷰 시간 제외). 버그 한 건을 등록하는 일은 5분에서 1분 안쪽이 됐다. 메일 본문을 반나절 붙잡고 쓰던 QA Report는 PDF 한 벌로 바뀌었고, 테스트 결과를 Report로 만드는 데는 체감상 20분이 걸리지 않았다. 이 과정은 [반복은 스크립트, 판단은 AI, 결정은 사람](/posts/repetition-to-ai-judgment-to-human/)에 아홉 단계로 정리해 두었다.
+올해 4월 첫 자동화 글을 쓴 뒤로 반년 넘게 QA Workflow를 AI와 함께 다시 설계했다. 하나의 Figma 기획 문서에서 TC를 작성하는 일은 5일에서 2~3시간으로 줄었다(TC 리뷰 시간 제외). 버그 한 건을 등록하는 일은 5분에서 1분 안쪽이 됐다. 메일 본문을 반나절 붙잡고 쓰던 QA Report는 PDF 한 벌로 바뀌었고, 테스트 결과를 Report로 만드는 데는 체감상 20분이 걸리지 않았다.
 
 자동화 대부분이 내 PC에서만 돌았다는 것은 이런 뜻이다. 화면 Regression Test를 돌리는 서버 하나만 예외였다. 나는 Claude Code에 Jira와 Google Sheets를 연결해 두었고, 규칙 문서는 내 폴더에 있었다. AI가 낸 결과는 내가 직접 읽어 본 뒤 시트에 올렸다. 같은 팀 QA 동료가 이것을 쓰려면 내 PC 설정을 통째로 옮겨야 했다. 결과를 확인하던 내 눈은 옮길 방법이 없었다.
 
@@ -41,7 +41,7 @@ QA Hub의 메뉴 여섯 개는 모두 다른 글에 한 번씩 쓴 자동화에�
 | [Bug Report 자동화](/posts/bug-report-automation/) | TC 행을 재료로 Jira 버그 쓰기 | Bug 등록 |
 | [Raw Data에서 PDF까지, 사람은 확인만 한다](/posts/qa-report-automation/) | 시트와 Jira를 모아 Sign-off Report 만들기 | QA Report |
 | [Bug Report 자동화 · 버그가 Close되면](/posts/bug-report-automation/#버그가-close되면) | 버그가 닫히면 TC 결과를 Pass로 고치기 | Close 확인 |
-| [600건 알람을 누락 0으로 분류하기](/posts/live-issue-triage/) | 운영 알람과 로그를 AI로 분류하기 | 로그 분석 |
+| 600건 알람을 누락 0으로 분류하기 | 운영 알람과 로그를 AI로 분류하기 | 로그 분석 |
 | [테스트 1,160건으로 무인 키오스크를 지켰다](/posts/kiosk-automation-infra/) | 장비·서버 API와 화면을 자동 테스트로 지키기 | 자동화 결과 |
 
 이 가운데 TC, 버그, Report, Close 확인 넷은 같은 방식으로 돌았다. 규칙은 md 파일에 적어 둔다. Claude Code가 그 규칙을 읽고, MCP나 API로 Jira와 시트를 다룬다. MCP는 AI가 Jira 같은 도구를 직접 다루게 해 주는 연결 방식이다. 결과는 내가 본다. 나 혼자일 때는 이 방식이 잘 돌았다. 규칙이 바뀌면 md 한 줄을 고치면 됐고, AI가 엉뚱한 결과를 내면 내가 바로 알아챘다.

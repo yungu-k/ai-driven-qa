@@ -5,7 +5,7 @@ modDatetime: 2026-10-21T08:00:00.000Z
 title: 반복은 스크립트, 판단은 AI, 결정은 사람
 slug: repetition-to-ai-judgment-to-human
 featured: true
-draft: false
+draft: true
 tags:
   - ai-workflow
 description: TC 설계 자동화에서 시작해 AI 팀원 11명, 코드에서 기획서를 뽑는 파이프라인까지. QA 업무 전체를 AI와 함께 다시 짠 아홉 단계의 여정과, 그 사이 일을 나누는 기준이 둘에서 셋으로 나뉜 이야기.

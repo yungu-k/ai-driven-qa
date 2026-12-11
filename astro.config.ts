@@ -33,6 +33,13 @@ export default defineConfig({
       "/posts/tc-design-automation/#%EA%B8%B0%ED%9A%8D%EC%84%9C%EA%B0%80-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8%EB%90%98%EB%A9%B4",
     "/posts/regression-and-status-sync":
       "/posts/bug-report-automation/#%EB%B2%84%EA%B7%B8%EA%B0%80-close%EB%90%98%EB%A9%B4",
+    // 12-11 내림(draft: true). 다시 올릴 수 있는 글이라 302(임시)로 보낸다. 다시 올릴 때는
+    // 이 줄과 public/posts/<slug>/index.html 을 같이 지운다(남기면 글 주소가 이동 페이지와 겹친다).
+    "/posts/repetition-to-ai-judgment-to-human": {
+      status: 302,
+      destination: "/posts/qa-hub/",
+    },
+    "/posts/live-issue-triage": { status: 302, destination: "/" },
   },
   integrations: [
     mdx(),

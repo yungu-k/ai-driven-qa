@@ -4,7 +4,7 @@ pubDatetime: 2026-04-16T07:21:00.000Z
 title: 600건 알람을 누락 0으로 분류하기
 slug: live-issue-triage
 featured: false
-draft: false
+draft: true
 tags:
   - operations
 description: 운영 알람을 6색 분류 규격으로 자동 분류하고 미팅용 Report 18장을 한 번의 명령으로 생성하는 파이프라인.

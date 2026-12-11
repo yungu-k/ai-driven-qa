@@ -147,7 +147,3 @@ Figma REST API로 페이지별 노드 트리를 JSON 스냅샷으로 저장하�
 - 자동화의 실행 주기도 설계의 일부이며, 무조건 스케줄링이 아니라 사용 패턴에 맞는 트리거를 선택해야 한다.
 
 이 글에서 쓴 TC 설계 규격은 [qa-spec-kit의 TC_DESIGN_GUIDE.md](https://github.com/yungu-k/qa-spec-kit/blob/main/TC_DESIGN_GUIDE.md)에 공개해 두었다. 회사와 고객사 정보만 지운 실제 규격이라, 그대로 가져가 팀에 맞게 고쳐 쓰면 된다.
-
----
-
-→ 전체 여정에서 이 글의 위치: [QA 자동화 여정기](/posts/repetition-to-ai-judgment-to-human/) (Phase 1)

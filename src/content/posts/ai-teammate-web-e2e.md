@@ -107,4 +107,4 @@ expect(관리자 화면 제목).toBeVisible()    →  통과
 
 ---
 
-→ 세션 간 대화의 원리: [AI 팀원끼리 대화하는 법](/posts/ai-teammate-cross-session-messaging/) · 통과를 의심하게 된 계기: [수동 26건이 1건이 되자](/posts/kiosk-screen-automation-renewal/) · 전체 여정: [QA 자동화 여정기](/posts/repetition-to-ai-judgment-to-human/)
+→ 세션 간 대화의 원리: [AI 팀원끼리 대화하는 법](/posts/ai-teammate-cross-session-messaging/) · 통과를 의심하게 된 계기: [수동 26건이 1건이 되자](/posts/kiosk-screen-automation-renewal/)
