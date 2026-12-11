@@ -1,7 +1,8 @@
 ---
 author: 공윤구
 pubDatetime: 2026-04-10T09:16:00.000Z
-title: "Test Case 설계 자동화: 기획서에서 만들고, 기획서가 바뀌면 업데이트한다"
+title: Test Case 설계 자동화
+subtitle: 기획서에서 만들고, 기획서가 바뀌면 업데이트한다
 slug: tc-design-automation
 featured: false
 draft: false

@@ -30,10 +30,10 @@ QA 엔지니어는 종종 '반복 작업이 많지만 판단이 중요한' 애�
 | 막 | Phase | 주제 | 자세한 글 |
 | --- | --- | --- | --- |
 | 1막 · 반복을 AI에게 | 1 | TC 설계 자동화 | [Test Case 설계 자동화](/posts/tc-design-automation/) · [티켓 산문 대신 코드 diff를 읽는다](/posts/diff-driven-tc/) |
-| | 2 | Bug Report 자동화 | [버그 한 건 쓰는 데 5분에서 1분으로](/posts/bug-report-automation/) |
+| | 2 | Bug Report 자동화 | [Bug Report 자동화](/posts/bug-report-automation/) |
 | | 3 | QA Report 자동화 | [Raw Data에서 PDF까지, 사람은 확인만 한다](/posts/qa-report-automation/) |
 | | 4 | 기획서 변경 감지 | [Test Case 설계 자동화 · 기획서가 업데이트되면](/posts/tc-design-automation/#기획서가-업데이트되면) |
-| | 5 | Regression + 상태 동기화 | [티켓은 완료인데 TC는 Fail](/posts/regression-and-status-sync/) |
+| | 5 | 상태 동기화 | [Bug Report 자동화 · 버그가 Close되면](/posts/bug-report-automation/#버그가-close되면) |
 | 2막 · 현장으로 | 6 | 운영 모니터링과 현장 | [600건 알람을 누락 0으로 분류하기](/posts/live-issue-triage/) · [정적 Report에서 살아있는 관제로](/posts/realtime-kiosk-monitoring/) · [테스트 1,160건으로 무인 키오스크를 지켰다](/posts/kiosk-automation-infra/) 외 |
 | 3막 · AI를 팀으로 | 7 | AI 팀원과 도메인 확장 | [AI 팀원 만들기 5부작](/series/ai-teammate/) · [누가 뭘 하는지 안 보여서 사무실을 그렸다](/posts/openfloor-team-dashboard/) 외 |
 | 4막 · 통과를 의심하다 | 8 | 검증을 검증하기 | [AI도 확증편향에 빠진다](/posts/ai-confirmation-bias-subagents/) · [버튼 하나를 일부러 망가뜨렸다](/posts/kiosk-mutation-testing/) 외 |
@@ -84,19 +84,19 @@ MCP를 쓰면서 배운 점은 세 가지다.
 
 Release TC는 출발점이 다르다. '이번에 무엇이 바뀌었나'가 출발점이고, 가장 정직한 변경 목록은 코드 자체다. 그래서 직전 검증 버전과 최신 코드의 git diff로 영향 범위를 산정하는 방식을 더했다. 가장 아픈 사고는 baseline 오설정이었다. 기준을 운영 배포 버전으로 잡았더니 이미 검증한 기능이 통째로 '신규'로 잡혀, TC 7건을 썼다가 전부 지웠다. baseline은 '마지막 QA 검증 버전'이어야 한다.
 
-### Phase 2~5 · 버그, Report, 변경 감지, Regression
+### Phase 2~5 · 버그, Report, 변경 감지, 상태 동기화
 
 - **Bug Report**: TC 시트에 이미 있는 재현 절차와 기대 결과를 버그 Description 재료로 다시 쓰고, 생성 후 결과와 URL을 시트에 자동으로 업데이트한다. Release마다 50건을 마지막 1건까지 같은 포맷으로 만든다.
 - **QA Report**: Sign-off와 Status Report의 레이아웃을 규격 문서로 뽑아 조립하게 했다. 어려운 건 데이터 수집보다 **서식 일관성**이었다. 머지 순서, 행 참조, 빈 행 하나가 레이아웃을 무너뜨린다.
 - **기획서 변경 감지**: Figma 노드 트리를 JSON 스냅샷으로 저장하고 이전 스냅샷과 diff해 바뀐 화면만 골라낸다. timestamp 비교보다 실질적 diff가 정확했다.
-- **Regression + 상태 동기화**: Regression 추출은 'P0 + 플로우 보완'으로, 상태 동기화는 '완료→Pass / 반려→N/A / 수정됨→Fail 유지' 전이 규칙으로 자동화했다. 모호한 규칙은 곧 데이터 불일치다.
+- **상태 동기화**: Jira 상태를 '완료→Pass / 반려→N/A / 수정됨→Fail 유지' 전이 규칙으로 TC 결과에 반영한다. 모호한 규칙은 곧 데이터 불일치다.
 
 | Phase | 전 (수동) | 후 (자동) |
 | --- | --- | --- |
 | 1 · TC 설계 | 기획서 1세트 5일 | 2~3시간 |
 | 2 · Bug Report | 건당 손으로 입력 5분 | 지목 후 1분 이내 |
 | 3 · QA Report | 메일 서술 반나절 | PDF + 5분 알림 |
-| 5 · Regression | 손으로 P0 선별 | 규칙 자동 (120건/2일) |
+| 5 · 상태 동기화 | 손으로 TC 결과 맞춤 | Jira 상태를 TC로 반영 |
 | 6 · 운영 분류 | 615건 반나절 | 명령 한 번 |
 
 ## 2막 · 현장으로 (Phase 6)

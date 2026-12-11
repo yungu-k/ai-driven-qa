@@ -101,4 +101,4 @@ Postmortem(사후 회고)을 별도 이슈가 아닌 Workflow 상태로 넣었�
 
 ---
 
-→ 관련 글: [Regression + 상태 동기화](/posts/regression-and-status-sync)
+→ 관련 글: [Bug Report 자동화 · 버그가 Close되면](/posts/bug-report-automation/#버그가-close되면)

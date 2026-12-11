@@ -24,12 +24,15 @@ export default defineConfig({
   site: config.site.url,
   // 사이트는 정적이다. prerender = false 인 길만 Vercel 함수가 된다(11-27 실험실 랭킹 API 를 지워 지금은 없다)
   adapter: vercel(),
-  // 12-11 4편(design-change-detection)을 1편에 합쳤다. 옛 주소로 들어오면 합친 글의 그 절로 보낸다.
+  // 12-11 4편(design-change-detection)을 1편에, 5편(regression-and-status-sync)을 2편에 합쳤다.
+  // 옛 주소로 들어오면 합친 글의 그 절로 보낸다.
   // 여기 규칙(301)은 끝에 / 가 없는 주소만 받는다(Vercel 어댑터가 ^…$ 로 만든다). / 가 붙은 주소는
-  // public/posts/design-change-detection/index.html 이 받는다. 둘 중 하나만 두면 한쪽 주소가 404 다.
+  // public/posts/<옛 slug>/index.html 이 받는다. 둘 중 하나만 두면 한쪽 주소가 404 다.
   redirects: {
     "/posts/design-change-detection":
       "/posts/tc-design-automation/#%EA%B8%B0%ED%9A%8D%EC%84%9C%EA%B0%80-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8%EB%90%98%EB%A9%B4",
+    "/posts/regression-and-status-sync":
+      "/posts/bug-report-automation/#%EB%B2%84%EA%B7%B8%EA%B0%80-close%EB%90%98%EB%A9%B4",
   },
   integrations: [
     mdx(),

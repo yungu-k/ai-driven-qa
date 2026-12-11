@@ -38,9 +38,9 @@ QA Hub의 메뉴 여섯 개는 모두 다른 글에 한 번씩 쓴 자동화에�
 | 먼저 쓴 글 | 그때 자동화한 일 | QA Hub 메뉴 |
 | --- | --- | --- |
 | [Test Case 설계 자동화](/posts/tc-design-automation/) · [티켓 산문 대신 코드 diff를 읽는다](/posts/diff-driven-tc/) | 기획서와 코드 변경을 읽고 규칙대로 TC 쓰기 | TC 작성 |
-| [버그 한 건 쓰는 데 5분에서 1분으로](/posts/bug-report-automation/) | TC 행을 재료로 Jira 버그 쓰기 | Bug 등록 |
+| [Bug Report 자동화](/posts/bug-report-automation/) | TC 행을 재료로 Jira 버그 쓰기 | Bug 등록 |
 | [Raw Data에서 PDF까지, 사람은 확인만 한다](/posts/qa-report-automation/) | 시트와 Jira를 모아 Sign-off Report 만들기 | QA Report |
-| [티켓은 완료인데 TC는 Fail](/posts/regression-and-status-sync/) | 버그가 닫히면 TC 결과를 Pass로 고치기 | Close 확인 |
+| [Bug Report 자동화 · 버그가 Close되면](/posts/bug-report-automation/#버그가-close되면) | 버그가 닫히면 TC 결과를 Pass로 고치기 | Close 확인 |
 | [600건 알람을 누락 0으로 분류하기](/posts/live-issue-triage/) | 운영 알람과 로그를 AI로 분류하기 | 로그 분석 |
 | [테스트 1,160건으로 무인 키오스크를 지켰다](/posts/kiosk-automation-infra/) | 장비·서버 API와 화면을 자동 테스트로 지키기 | 자동화 결과 |
 
@@ -195,7 +195,7 @@ Jira에 버그를 만드는 순간도 조심했다. 만드는 도중에 연결�
 
 ### Close 확인: 「완료」 상태만 닫힌 것으로 본다
 
-Close 확인은 TC 탭에서 Fail인 행을 모아, 그 행에 연결된 버그가 Jira에서 모두 닫혔는지 본다. 모두 고쳐져 닫혔으면 Pass 후보로 보여 주고, 사람이 고른 행만 Pass로 바꾼다. [티켓은 완료인데 TC는 Fail](/posts/regression-and-status-sync/)에서 정한 「버그가 완료되면 Pass」 규칙을 QA Hub로 옮긴 것이다.
+Close 확인은 TC 탭에서 Fail인 행을 모아, 그 행에 연결된 버그가 Jira에서 모두 닫혔는지 본다. 모두 고쳐져 닫혔으면 Pass 후보로 보여 주고, 사람이 고른 행만 Pass로 바꾼다. [Bug Report 자동화 · 버그가 Close되면](/posts/bug-report-automation/#버그가-close되면)에서 정한 「버그가 완료되면 Pass」 규칙을 QA Hub로 옮긴 것이다.
 
 이 메뉴는 TC를 다시 수행하지 않는다. Jira에 적힌 버그 기록만 보고, Pass로 바꿀 만한 행을 골라 보여 준다. 다시 수행할지, 어느 행을 Pass로 바꿀지는 사람이 정한다. AI도 부르지 않고 Jira에 쓰지도 않는다. 버그를 닫는 일은 사람이 Jira에서 한다.
 
