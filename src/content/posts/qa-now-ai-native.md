@@ -29,7 +29,7 @@ AI-Native를 목표로 삼고 달려온 지 반년이 넘었다. 그동안 실�
 | Bug Reporting | 사람이 Reporting | AI가 코드를 분석해 추정 원인과 함께 Jira에 등록 | |
 | Status Report | 사람이 써서 유관 부서에 공유 | AI가 쓴다 | |
 | Regression Test | 모든 버그가 고쳐진 뒤 사람이 수행 | 자동화 테스트가 대신한다 | |
-| Sign-off | 사람이 진행하고 QA Report도 사람이 쓴다 | 사람이 진행하고 Report는 AI가 쓴다 | [Raw Data에서 PDF까지, 사람은 확인만 한다](/posts/qa-report-automation/) |
+| Sign-off | 사람이 진행하고 QA Report도 사람이 쓴다 | 사람이 진행하고 Report는 AI가 쓴다 | [QA Report 자동화](/posts/qa-report-automation/) |
 | 자동화 테스트 | 서비스가 어느 정도 안정되면 구축 | 자동화 테스트 스크립트를 업데이트 | |
 
 ## 가장 크게 바뀐 것

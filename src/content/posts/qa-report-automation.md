@@ -1,7 +1,8 @@
 ---
 author: 공윤구
 pubDatetime: 2026-04-10T09:18:00.000Z
-title: Raw Data에서 PDF까지, 사람은 확인만 한다
+title: QA Report 자동화
+subtitle: Raw Data에서 PDF까지, 사람은 확인만 한다
 slug: qa-report-automation
 featured: false
 draft: false

@@ -31,7 +31,7 @@ QA 엔지니어는 종종 '반복 작업이 많지만 판단이 중요한' 애�
 | --- | --- | --- | --- |
 | 1막 · 반복을 AI에게 | 1 | TC 설계 자동화 | [Test Case 설계 자동화](/posts/tc-design-automation/) · [티켓 산문 대신 코드 diff를 읽는다](/posts/diff-driven-tc/) |
 | | 2 | Bug Report 자동화 | [Bug Report 자동화](/posts/bug-report-automation/) |
-| | 3 | QA Report 자동화 | [Raw Data에서 PDF까지, 사람은 확인만 한다](/posts/qa-report-automation/) |
+| | 3 | QA Report 자동화 | [QA Report 자동화](/posts/qa-report-automation/) |
 | | 4 | 기획서 변경 감지 | [Test Case 설계 자동화 · 기획서가 업데이트되면](/posts/tc-design-automation/#기획서가-업데이트되면) |
 | | 5 | 상태 동기화 | [Bug Report 자동화 · 버그가 Close되면](/posts/bug-report-automation/#버그가-close되면) |
 | 2막 · 현장으로 | 6 | 운영 모니터링과 현장 | [600건 알람을 누락 0으로 분류하기](/posts/live-issue-triage/) · [정적 Report에서 살아있는 관제로](/posts/realtime-kiosk-monitoring/) · [테스트 1,160건으로 무인 키오스크를 지켰다](/posts/kiosk-automation-infra/) 외 |

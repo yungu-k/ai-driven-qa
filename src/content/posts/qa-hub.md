@@ -39,7 +39,7 @@ QA Hub의 메뉴 여섯 개는 모두 다른 글에 한 번씩 쓴 자동화에�
 | --- | --- | --- |
 | [Test Case 설계 자동화](/posts/tc-design-automation/) · [티켓 산문 대신 코드 diff를 읽는다](/posts/diff-driven-tc/) | 기획서와 코드 변경을 읽고 규칙대로 TC 쓰기 | TC 작성 |
 | [Bug Report 자동화](/posts/bug-report-automation/) | TC 행을 재료로 Jira 버그 쓰기 | Bug 등록 |
-| [Raw Data에서 PDF까지, 사람은 확인만 한다](/posts/qa-report-automation/) | 시트와 Jira를 모아 Sign-off Report 만들기 | QA Report |
+| [QA Report 자동화](/posts/qa-report-automation/) | 시트와 Jira를 모아 Sign-off Report 만들기 | QA Report |
 | [Bug Report 자동화 · 버그가 Close되면](/posts/bug-report-automation/#버그가-close되면) | 버그가 닫히면 TC 결과를 Pass로 고치기 | Close 확인 |
 | 600건 알람을 누락 0으로 분류하기 | 운영 알람과 로그를 AI로 분류하기 | 로그 분석 |
 | [테스트 1,160건으로 무인 키오스크를 지켰다](/posts/kiosk-automation-infra/) | 장비·서버 API와 화면을 자동 테스트로 지키기 | 자동화 결과 |
