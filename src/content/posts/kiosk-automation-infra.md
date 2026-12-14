@@ -1,173 +1,172 @@
 ---
 author: 공윤구
-pubDatetime: 2026-06-04T05:00:00.000Z
-title: 테스트 1,160건으로 무인 키오스크를 지켰다
+pubDatetime: 2026-12-14T08:00:00.000Z
+title: Web UI 자동화
+subtitle: Jenkins CI/CD 파이프라인에 붙인 Web UI 테스트, 그리고 그 결과를 신뢰하는 방법
 slug: kiosk-automation-infra
-featured: false
+featured: true
 draft: false
 tags:
   - test-automation
-description: 무인 키오스크 앱을 Web UI와 API 두 트랙으로 자동 검증하는 인프라. 소스 클론부터 티켓 등록까지 한 번의 명령으로.
+description: 카지노 키오스크 Web UI 테스트가 develop 빌드마다 돌게 만든 파이프라인의 구조와, 자동으로 쌓이는 통과를 믿을 수 있게 하려고 붙인 확인 방법들.
 ---
 
-> 키오스크 앱(현금↔칩 교환 무인기)을 Web UI와 API 두 트랙으로 자동 검증하는 인프라. 소스를 받아 테스트를 생성·실행하고, 실패를 Report·Jira 티켓으로 연결하는 과정을 한 번의 명령으로 반복한다.
+> 카지노 키오스크의 Web UI 테스트를 Jenkins CI/CD 파이프라인에 붙였다. 개발팀이 develop 브랜치에 빌드를 올리면 자동화 테스트가 돌고, 결과는 Jenkins와 QA Hub에 남고 텔레그램 알림으로 발송한다. 테스트를 자동으로 돌리는 것보다 어려웠던 일은 그 결과를 믿을 수 있게 만드는 일이었다.
 
-## 음수 금액이 200으로 통과하고 있었다
+## 무엇을 검사하나
 
-무인 키오스크는 현금과 칩을 사람 없이 주고받는다. 그 말은, 잘못된 응답 하나가 곧 현금 사고라는 뜻이다. 실제로 어떤 API는 **음수 금액을 넣어도 `200 OK`로 통과**시키고 있었다. 그리고 아무도 그걸 매 Release마다 손으로 확인하지 못했다. 화면 32개 × 검증 수백 건을 사람이 매번 돌리는 건 불가능하니까.
+검사 대상은 카지노에 놓이는 무인 키오스크 두 종류다. 하나는 현금을 넣거나 Balance를 사용하면 칩을 내주고, 다른 하나는 칩을 넣으면 현금이나 Balance로 바꿔 준다. 사내에서는 앞의 것을 CDK, 뒤의 것을 CRK라고 부른다. 손님이 보는 화면은 휴대폰 앱이 아니라, 키오스크 안에서 도는 웹 애플리케이션(이하 웹앱)이 그린다. 개발팀이 빌드한 배포 파일(WAR)을 그대로 띄워서 검사하고, 테스트를 위해 소스를 고치지 않는다.
 
-그래서 두 트랙(Web UI와 API) 자동 검증 인프라를 세웠다. 지금 규모는 이렇다:
+Web UI 테스트가 답하는 질문은 하나다. 「이 Response가 오면 화면이 이렇게 움직이는가.」 지폐가 실제로 나왔는지, 칩이 몇 개 들어갔는지는 장비 제어 프로그램과 서버를 검사하는 Service API 자동화가 맡는다. Web UI 테스트는 대부분 서버의 응답을 브라우저에서 가로채 정해 둔 값을 돌려준다(mock 사용). 실제 화면을 전환하기 위한 장비 응답도 필요한 테스트에서는 mock을 사용한다. 그래서 실물 장비 없이도 정상 화면과 에러 화면을 모두 띄울 수 있다.
 
-<figure class="not-prose my-6 rounded-xl border border-border bg-muted/40 p-4" role="img" aria-label="산출물 규모 통계 카드. API 자동화는 1,160 테스트로 1,133 PASS와 27 manual-required, fail 0. Web UI 자동화는 2기종 32화면 128 spec. 자동 검출하고 수정한 production 부정합은 5종.">
-  <div class="flex flex-wrap gap-3 text-xs">
-    <div class="flex-1 rounded-lg border border-border bg-background/60 p-3"><p class="text-lg font-bold text-accent">1,160</p><p class="mt-1 text-muted-foreground">API 테스트 (1,133 PASS + 27 manual · fail 0)</p></div>
-    <div class="flex-1 rounded-lg border border-border bg-background/60 p-3"><p class="text-lg font-bold text-accent">128</p><p class="mt-1 text-muted-foreground">Web UI spec (2기종 × 32화면 × 4종 검증)</p></div>
-    <div class="flex-1 rounded-lg border border-border bg-background/60 p-3"><p class="text-lg font-bold text-accent">5</p><p class="mt-1 text-muted-foreground">자동 검출·수정한 production 부정합</p></div>
-  </div>
-</figure>
+화면마다 네 가지를 본다. 있어야 할 요소가 전부 보이는지, 언어를 바꿔도 문구가 맞게 나오는지, 접근성 규칙을 지키는지, 이미지가 기준 이미지와 달라지지 않았는지(Visual Regression)다. 그 위에 거래를 처음부터 끝까지 따라가는 E2E 시나리오 테스트를 더했다. 화면을 하나씩 봐서는 안 보이는 문제를 찾는 테스트다. 지금 한 번 돌 때 CDK는 111건, CRK는 120건의 Test Case가 돌아간다.
 
-## 무엇을 만들었나
+### 실물 장비가 없어도 테스트가 가능하다
 
-- **Web UI 트랙 (Playwright):** 화면을 테스트한다. 화면이 제대로 열리는지, 손님이 쓰는 순서대로 넘어가는지, 언어를 바꿔도 글이 맞게 나오는지, 생김새가 전과 달라지지 않았는지를 본다. 대상은 키오스크 2기종의 화면 약 32개다.
+예전에는 26건을 사람이 직접 확인하는 항목으로 남겨 뒀다. 실물 칩이 있어야 한다, 물리 센서라 안 된다, 실제로 지폐가 나오는 것을 봐야 한다는 이유였다. 하나씩 다시 따져 보니 25건을 자동화 테스트로 옮길 수 있었다. 화면을 바꾸는 것은 실물이 아니라 장비가 돌려주는 응답과 기기 설정이었다. Cash 투입구에 손이 감지됐다는 응답이 오면 Cash 투입구를 다시 여는 시나리오로 이동한다. 실제로 손이 있었는지는 알 필요 없다.
 
-  그 뒤 화면 자동화를 크게 다시 손봤다. 사람이 손으로 확인하던 항목이 26건 있었다. 실물 장비가 있어야 한다는 이유였다. 그중 25건을 자동 테스트로 옮겼다. 거래를 처음부터 끝까지 따라가는 거래 흐름 테스트도 더했다. 화면을 하나씩 봐서는 알 수 없는 문제를 찾는 테스트다. 그래서 테스트 구성이 아예 달라졌다. 그 과정과 지금 숫자는 [화면 자동화 리뉴얼기](/posts/kiosk-screen-automation-renewal)에 따로 적었다. 아래 카드의 128은 이 글을 쓸 때 설계를 보고 계산한 수다.
+남긴 1건이 기준을 보여 준다. CDK에도 지폐를 내주는 화면(현금 출금)이 있다. 거기서 손님이 가져가지 않은 지폐를 다시 거둬들이는 동작은 UI 상으로 표현되지 않는다. 대기 시간이 지나면 화면은 Home으로 돌아가고, 지폐는 Cash 모듈이 스스로 거둬들인다. 표현되는 UI가 없으니 Web UI 테스트로는 볼 수 없다. 그래서 자동화할지는 「표현되는 UI가 있는가」로 판단한다. 실물이 필요한지는 묻지 않는다.
 
-- **API 트랙 (vitest + supertest):** 장비를 움직이는 디바이스 서비스 모듈 18종과 백엔드 API를 테스트한다. 응답이 약속한 모양(계약)과 맞는지, 에러 코드가 정해 둔 대로 나오는지를 본다.
-- **Orchestrator (Node + TypeScript):** 명령 한 번으로 5단계를 차례로 돌린다. 소스 코드 받기 → 테스트 만들기 → 원격으로 돌리기 → Report 쓰기 → Jira 티켓 올리기 순서다.
+## develop 빌드에서 알림까지
 
-| 트랙 | 검증 목적 | 도구 |
-| --- | --- | --- |
-| Web UI | 화면 노출·사용자 흐름·다국어·Visual Regression | Playwright |
-| API | 모듈별 응답 계약·에러 코드 정합 | vitest + supertest + zod |
+파이프라인은 아래 순서로 돈다.
 
-<figure class="not-prose my-6 rounded-xl border border-border bg-muted/40 p-4" role="img" aria-label="Orchestrator 5단계 파이프라인 도식. 소스 clone, 테스트 생성, 실행, Report, 티켓 등록이 순서대로 이어진다. 테스트 생성과 실행 단계는 Web UI 트랙(Playwright)과 API 트랙(vitest+zod) 두 갈래로 나뉘어 병렬로 진행된 뒤, Report 단계에서 다시 합쳐진다. 전 과정이 한 번의 명령으로 반복된다.">
-  <figcaption class="text-xs font-semibold text-muted-foreground">Orchestrator: 한 번의 명령으로 도는 5단계, 가운데서 두 트랙으로 나뉜다</figcaption>
-  <div class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 text-xs">
-    <span class="rounded-lg border border-border bg-background/60 px-3 py-2 text-muted-foreground">① 소스 clone</span>
-    <span aria-hidden="true" class="text-muted-foreground">→</span>
-    <div class="rounded-lg border border-accent/60 bg-accent/5 p-2">
-      <p class="mb-1.5 text-center text-[10px] text-muted-foreground">② 생성 → ③ 실행 <span class="text-accent">(두 트랙 병렬)</span></p>
-      <div class="flex flex-col gap-1.5">
-        <span class="rounded-md border border-border bg-background/60 px-2 py-1 text-foreground">Web UI · Playwright <span class="text-muted-foreground">· 32화면</span></span>
-        <span class="rounded-md border border-border bg-background/60 px-2 py-1 text-foreground">API · vitest+zod <span class="text-muted-foreground">· 18모듈</span></span>
-      </div>
-    </div>
-    <span aria-hidden="true" class="text-muted-foreground">→</span>
-    <span class="rounded-lg border border-border bg-background/60 px-3 py-2 text-muted-foreground">④ Report</span>
-    <span aria-hidden="true" class="text-muted-foreground">→</span>
-    <span class="rounded-lg border border-border bg-background/60 px-3 py-2 text-muted-foreground">⑤ 티켓 등록</span>
-  </div>
-</figure>
+1. Jenkins에서 develop 빌드가 성공하면, 뒤이어 「Web UI Automation Test」 작업이 돈다.
+2. 이 작업이 QA 팀의 검사 서버(QA Runner)에 새 빌드가 있다고 알린다.
+3. QA Runner가 새 WAR를 받고, 직전에 검사한 빌드와 코드를 비교해 바뀐 파일을 뽑아 둔다.
+4. 키오스크 웹앱을 새 WAR로 다시 띄운다. 장비와 서버 API를 먼저 확인하고, 테스트가 사용하는 설정 값(한도·권종·대기 시간)이 서버의 실제 응답과 같은지 대조한 뒤, 테스트 전체를 실행한다.
+5. 결과를 TC 목록과 실행 기록 시트에 기입한다. 실패가 있으면 원인 Report와 Jira 등록 초안을 만든다.
+6. 키오스크 웹앱을 기준 버전(아래 절에서 설명)으로 되돌린다.
+7. Jenkins 작업이 결과를 찾아 빌드에 붙인다. 실패가 하나라도 있으면 빌드는 UNSTABLE이 된다.
+8. [QA Hub](/posts/qa-hub/)가 결과를 받아 메신저(텔레그램) 봇으로 결과 알림 한 통을 보낸다.
 
-## 코드로 보는 두 트랙
+![QA Runner의 자동화 현황 화면 중 「자동화 파이프라인」 영역. 빌드 감지, 코드 diff, 자동 실행, 결과 기입, 원인 Report, Jira 등록 대기의 여섯 단계가 세로로 이어진다. 아래 칸에는 Jenkins를 10분마다 확인한다는 표시와 Jira 승인 대기 건수가 있다.](/images/webui-runner-pipeline.png)
 
-**Web UI 트랙**은 화면마다 "UI 요소가 스펙대로 노출되는가"를 명시적 assertion으로 검증한다. 공통 helper로 다국어·접근성·Visual Regression을 표준화했다.
+*위 순서의 2~5단계를 QA Runner 화면은 이렇게 여섯 칸으로 나눠 보여 준다. 마지막 Jira 등록만 사람의 승인을 기다린다. 자동화가 실패했다고 곧 제품 결함은 아니기 때문이다. 사람이 승인하면 AI 팀원(Claude Code로 일을 맡겨 둔 AI 세션)이 Jira에 올린다.*
+
+### Jenkins는 알리고, 실행은 QA Runner가 한다
+
+Jenkins와 연동한 이유는 develop 빌드가 Jenkins에서 올라오기 때문이다. 빌드가 올라오는 순간을 잡아 우리 자동화도 같이 돌게 하려는 것이었다. 다만 테스트를 Jenkins 안에서 돌리지는 않았다. 키오스크 웹앱을 바꿔 띄우고 장비 제어 프로그램과 테스트용 회원 카드를 쓰는 검사 환경은 QA Runner에 있다. Jenkins 작업은 QA Runner를 호출하고, 끝난 결과를 빌드에 붙이는 일만 한다. QA Runner는 Jenkins가 호출하지 않아도 10분마다 새 빌드를 스스로 확인한다. Jenkins 작업은 그 확인을 빌드가 끝난 바로 그때로 앞당기고, 결과를 개발팀이 보는 Jenkins 화면에 남긴다.
+
+10분 확인은 Jenkins 작업이 생기기 전부터 있던 길이고, Jenkins와 연동한 뒤에도 예비로 남겼다. 한번은 Jenkins 작업이 앞 빌드의 검사가 끝나기를 기다리며 줄을 서 있는 동안, 이 확인이 CRK 빌드 두 개를 먼저 받아 돌렸다. Jenkins 작업만 기다렸다면 그 CRK 검사는 30분 넘게 늦게 시작했을 것이다.
+
+결과는 Jenkins가 원래 보여 주는 자리에 넣었다. 빌드 설명에는 통과·실패·건너뜀·전체 수 한 줄과 상세 Report 주소를 적는다. 테스트 결과는 JUnit 형식으로 바꿔 넘긴다. 그러면 Jenkins 작업 화면에 통과와 실패의 추이를 확인할 수 있는 그래프가 생긴다. 개발자는 별도 도구를 열지 않고도 자기 빌드에 이슈가 없는지 볼 수 있다.
+
+![Jenkins 「Web UI Automation Test」 작업 화면. 왼쪽 빌드 목록에는 빌드마다 통과·실패·건너뜀·전체 수 한 줄이 붙어 있다. 오른쪽 Stage View 표는 빌드마다 단계별로 걸린 시간을 보여 준다. 단계는 target, runner check, wake runner, wait result, Post Actions 순이다. 실패가 있던 두 빌드는 노란 줄이고, wait result 칸이 가장 길다.](/images/webui-jenkins-job.png)
+
+*Jenkins 작업 화면. 왼쪽 빌드 목록에 빌드마다 통과·실패 수 한 줄이 붙는다. 오른쪽 Stage View는 단계마다 걸린 시간이다. 노란 줄이 실패가 있어 UNSTABLE이 된 빌드다. 시간은 대부분 QA Runner의 결과를 기다리는 단계(wait result)에서 쓴다.*
+
+![Jenkins 빌드 화면. 맨 위에 빌드 설명 두 줄(통과·실패·건너뜀·전체 수, Report 주소)이 있고, 그 아래 단계 흐름이 target부터 Post Actions까지 이어진다. 그 아래에 이 작업을 부른 develop 빌드(Web CDK develop)가 있다. Report 주소 속 사내 주소와 사람 이름은 회색으로 가렸다.](/images/webui-jenkins-build.png)
+
+*실패가 있던 CDK 빌드의 화면. 빌드 설명 한 줄과 상세 Report 주소, 이 작업을 부른 develop 빌드가 보인다. 사내 주소와 사람 이름은 가렸다.*
+
+### 결과는 알림 한 건으로, 실패는 즉시
+
+처음에는 단계마다 텔레그램이 왔다. 빌드 감지, API 확인, 설정 대조, 테스트 결과가 따로 와서 빌드 하나에 알림은 여러 건이었다. 지금 결과 알림은 QA Hub가 빌드마다 한 건 보낸다. 통과·실패·건너뜀 수, 실패한 테스트 제목 세 개까지, 그리고 Report와 Jenkins 링크가 들어 있다. 결과 알림과 별개로, 파이프라인 단계 자체가 실패하면 QA Runner가 그 자리에서 한 줄로 따로 알린다. 새 빌드를 받지 못했을 때, API 확인이나 설정 대조가 실패했을 때, 단계가 오류로 멈췄을 때다. 정상으로 끝난 단계는 따로 알리지 않고 다음 날 아침 하루 요약에만 남긴다. 실패가 있으면 Jira 등록 초안 알림도 따로 온다.
+
+## 기준 버전은 조건이 맞으면 올라간다
+
+QA Runner의 키오스크 웹앱은 평소에 기준 버전(baseline)으로 떠 있다. 기준 버전은 「이 버전에서는 테스트가 통과한다」고 확인해 둔 버전이다. 새 빌드는 검사할 때만 띄우고, 끝나면 기준 버전으로 되돌린다. 평소 사람이 버튼으로 테스트를 돌릴 때도, 따로 다른 빌드를 띄우지 않으면 이 기준 버전을 상대로 돈다. 웹앱이 그대로이니, 테스트 코드를 고친 뒤 실패가 나면 테스트 쪽을 보면 된다. 기준이 새 빌드를 저절로 따라가면, 어제 통과하던 테스트가 오늘 실패했을 때 웹앱이 바뀐 건지 테스트가 바뀐 건지 판단할 수 없다. 그래서 처음에는 기준을 사람이 화면에서 골라 고정했다.
+
+그런데 넉 달 동안 아무도 기준을 올리지 않았다. 그사이 개발팀은 스레드가 새는 결함을 고쳤지만, 검사가 끝날 때마다 QA Runner의 웹앱은 그 결함이 든 옛 기준 버전으로 돌아갔다. 11월 초 검사를 마치고 옛 기준 버전으로 다시 뜬 CDK 웹앱은, 그 뒤 새 CDK 빌드가 오지 않아 4주 가까이 그대로 돌다가 결국 응답을 멈췄다.
+
+넉 달 동안 현지 출장 및 다른 프로젝트에 투입이 되어 자동화 테스트를 제대로 관리하지 못했다. 사람이 없어도 기준 버전을 정하고 돌아가게 해야 한다.
+
+그래서 조건을 정해 두고, 조건이 맞으면 QA Runner가 기준을 올리게 했다.
+
+| 조건 | 이유 |
+| --- | --- |
+| API 확인 실패 0, Web UI 테스트 실패 0 | 실패가 있는 빌드는 기준이 될 수 없다 |
+| Web UI 테스트 통과 1건 이상 | 테스트가 하나도 안 돌아도 실패는 0이다. 이것을 통과로 읽지 않게 한다 |
+| 두 단계 모두 정상 종료 | 도중에 멈춘 실행은 결과가 비어 있다 |
+
+### 결과마다 검사한 빌드 버전을 남긴다
+
+한번은 QA Runner 화면이 CDK와 CRK 웹앱을 모두 「꺼짐」으로 보여 줬는데, 실제로는 이틀 전에 띄운 웹앱이 돌고 있었다. 그날 나온 통과가 어느 빌드의 것인지 알 수 없었다. 결과에는 통과만 적혀 있고, 어느 빌드를 검사했는지는 적혀 있지 않았다. 그 뒤로 결과마다 검사한 빌드 버전을 함께 남긴다. 파이프라인이 돌린 실행은 이름에 develop 빌드 번호와 버전이 들어간다(예: `auto-ui-jenkins-10-v1.3.2.20`). Jenkins 작업은 이 이름으로 그 빌드의 결과를 찾는다.
+
+## 실패 예시
+
+### Jenkins 연동 뒤 처음 잡은 실패: QR 로그인 화면
+
+개발팀이 회원카드 화면에 QR 로그인을 넣은 빌드를 올렸다. CDK 빌드 하나와 CRK 빌드 둘이 이어서 들어왔고, 세 빌드 모두 회원카드 화면 테스트가 실패했다.
+
+![Playwright Report에서 실패만 골라 본 화면. 실패한 두 건은 회원카드 화면의 「UI 요소 전수 노출」 테스트와, 시작 카드를 눌러 회원카드 화면으로 넘어가는 TC_011 테스트다.](/images/webui-report-failed-list.png)
+
+*실패한 CDK 실행의 Playwright Report. 회원카드 화면을 보는 테스트 두 건이 실패했다.*
+
+Playwright는 실패한 테스트마다 실패 순간의 화면 캡처, 녹화 영상, 단계별 기록(trace)을 남긴다. trace를 열면 테스트가 어떤 순서로 무엇을 확인했고, 그때 화면이 어땠는지 단계마다 되짚어 볼 수 있다.
+
+![Playwright trace 화면. 위쪽에 테스트가 도는 11초 동안의 화면이 시간 순으로 작게 이어진다. 왼쪽에는 테스트가 실행한 단계(Expect toHaveCount, toHaveAttribute 같은 확인)가 차례로 있고, 맨 아래 실패한 단계는 카드 이미지가 보이는지 확인하는 toBeVisible이다. 가운데에는 그 순간의 키오스크 회원카드 화면(언어 버튼, Insert / Tap Card 제목, 카드 그림 두 장)이 있다.](/images/webui-trace-membercard.png)
+
+*실패한 테스트의 trace. 왼쪽 단계 목록의 맨 아래가 실패한 단계이고, 가운데가 그 순간의 키오스크 화면이다. 고객사 이름이 든 안내 문구와 카드 그림은 가렸다.*
+
+![Playwright 실패 메시지. 「Error: strict mode violation」, 카드 이미지를 찾는 locator가 img 요소 2개에 걸렸고, 두 번째 요소의 class에 qrcode-on-card가 붙어 있다. 아래에 실패한 코드 줄이 보인다.](/images/webui-report-strict-mode.png)
+
+*실패 메시지. 카드 이미지를 찾는 locator가 이미지 두 개에 걸렸다.*
+
+QR 로그인 기능의 경우 기존 로그인 화면에 QR 로그인용 안내 영역을 하나 더 넣었다. 새 화면이 생긴 것은 아니다. 같은 로그인 화면 안에 기존 카드 안내 영역과 QR 안내 영역이 함께 들어 있고, 관리 서버의 옵션에 따라 다르게 보인다. 평소에는 QR 옵션이 꺼져 있어 QR 안내 영역이 화면에 나오지 않는다. 그런데 그 안에도 같은 카드 이미지가 한 벌 더 있었다. 테스트는 화면 전체에서 카드 이미지를 찾았고, 두 개를 찾았다. Playwright는 locator 하나가 요소 둘 이상에 걸리면 어느 쪽을 검사할지 모르므로 실패로 처리한다(strict mode).
+
+코드상 결함은 아니었다. 화면이 의도대로 바뀌었는데 테스트가 따라가지 못했다. 고치다 보니 문제가 하나 더 보였다. 안 보이는 QR 안내 영역에도 「INSERT CARD」 같은 안내 글자가 똑같이 들어 있다. 그런데 Playwright의 글자 확인(toContainText)은 기본으로 화면에 보이지 않는 글자까지 읽는다. 그래서 화면 전체에서 글자를 찾던 확인은, 보이는 카드 안내 영역에서 그 글자가 빠져도 QR 안내 영역의 글자로 통과했을 것이다. 이미지는 두 개가 걸려 실패로 드러났지만, 글자는 화면 전체를 한 덩어리로 보니 조용히 통과하는 쪽이었다. 그래서 글자와 이미지 모두 지금 보이는 카드 안내 영역 안에서만 찾도록 좁혔다.
 
 ```ts
-// screens/cashinput.spec.ts — 화면 spec 패턴 (발췌)
-test("현금 투입 화면 — UI 요소 노출", async ({ page }) => {
-  await gotoScreen(page, "/cashinput");
+// 고치기 전: 화면 전체에서 찾는다
+const body = page.locator("body");
+await expect(body).toContainText(/INSERT CARD/);
+const insertCardImg = page.locator('img[src*="insert_member_card.png"]');
 
-  // form 계약: action + hidden inputs
-  const form = page.locator("form#cashForm");
-  await expect(form).toHaveAttribute("action", "/cashcheck");
-
-  // 핵심 요소 — 스펙 문서의 element 인벤토리 기반
-  await expect(page.locator("#totalAmount")).toBeVisible();
-  await expect(page.locator("img.machine-guide")).toHaveAttribute(
-    "src", /cash_guide/
-  );
-
-  // 다국어 토글 — 언어 전환 후 문구키 검증
-  await switchLanguage(page, "en");
-  await expect(page.locator("h1")).toHaveText(/Insert Cash/);
-});
+// 고친 뒤: 지금 보이는 카드 안내 영역(.qrcode-off) 안에서만 찾는다
+const off = page.locator(".qrcode-off");
+await expect(off).toBeVisible();
+await expect(page.locator(".qrcode-on")).toBeHidden();
+await expect(off).toContainText(/INSERT CARD/);
+const insertCardImg = off.locator('img[src*="insert_member_card.png"]');
 ```
 
-**API 트랙**은 응답을 zod 스키마로 계약 검증한다. "필드가 있다"가 아니라 "타입·값 범위까지 스펙과 일치한다"를 본다.
+이후 고친 테스트를 QR 기능이 없는 옛 빌드에 돌려, 새로 넣은 확인이 거기서는 실패하는 것도 확인했다. 옛 빌드에서도 통과하는 확인이라면 QR 화면을 보고 있지 않은 것이다. (뮤테이션 테스트)
 
-```ts
-// api-runtime/chip-dispenser.spec.ts — 계약 검증 패턴 (발췌)
-const DispenseResponse = z.object({
-  result: z.number(),          // 문자열 "0" 이 오면 여기서 잡힌다
-  errorCode: z.string().regex(/^\d{6}$/),
-  data: z.object({
-    dispensedCount: z.number().int().nonnegative(),
-  }),
-});
+파이프라인은 설계대로 움직였다. 세 빌드 모두 실패가 있었으니 기준을 올리지 않았고, QA Runner의 웹앱은 QR 로그인 기능이 없는 직전 기준 버전으로 돌아갔다. 테스트가 화면 변경을 따라가지 못하면 멀쩡한 빌드도 기준 빌드가 되지 못한다. 테스트를 고친 뒤에는 사람이 QR 로그인 기능이 든 같은 빌드를 직접 띄워 버튼으로 다시 돌렸다.
 
-it("칩 지급 — 정상 응답 계약", async () => {
-  const res = await request(BASE).post("/api/chip/dispense")
-    .send({ amount: 100 });
+![QA Runner 간단 실행 화면의 「Web UI · CDK」 카드. 설명에 「Jenkins 빌드 자동 실행과 같은 세트」라고 적혀 있다. 지금 실행이 7%까지 돌았고 남은 시간은 약 28분으로 나온다. 그 아래 최근 결과는 모두 통과이고, 맨 아래 실행 기록에 실패 2건이 난 실행과 그 뒤의 통과 실행이 보인다.](/images/webui-runner-running.png)
 
-  expect(res.status).toBe(200);
-  expect(res.headers["content-type"]).toMatch(/json/); // text/plain 회귀 방지
-  DispenseResponse.parse(res.body); // 계약 위반 시 즉시 실패
-});
+*QA Runner의 간단 실행 화면에서 CDK 테스트가 도는 중이다. 사람이 버튼으로 돌려도 Jenkins 빌드 때와 같은 테스트 묶음이 돈다. 맨 아래 실행 기록은 최근 것이 왼쪽이다.*
 
-it("칩 지급 — 음수 금액은 400", async () => {
-  const res = await request(BASE).post("/api/chip/dispense")
-    .send({ amount: -1 });
-  expect(res.status).toBe(400); // 과거엔 200으로 통과했던 그 버그
-});
-```
+### 같은 9건이 되풀이된 실패: 테스트 환경 오염
 
-실제로 위 패턴이 "숫자여야 할 result가 문자열", "음수가 200으로 통과" 같은 아래 결함들을 잡아냈다.
+QA Runner에는 새 빌드를 받아 자동으로 돈 실행이 14번 있었다. Jenkins와 연동하기 전, QA Runner가 혼자 새 빌드를 확인해 돌던 때의 실행도 들어 있다. 그중 실패가 난 실행은 4번이고, 넷 모두 코드상 결함이 아니었다. 셋은 앞에서 본 QR 로그인 화면 실패였고, 하나는 테스트 환경 문제였다.
 
-## 자동화가 실제로 잡아낸 결함
+환경 문제가 난 실행에서는 CDK 테스트 9건이 실패했다. 이 14번보다 앞서 다른 빌드로 돈 실행에서도 같은 9건이 같은 오류 메시지로 실패한 적이 있었다. 빌드가 다른데 실패는 메시지 글자까지 같았다. 그래서 결함보다 테스트 환경을 먼저 의심했다.
 
-- **응답 타입 불일치:** 일부 endpoint가 숫자여야 할 상태값을 문자열로 반환해, 그 값이 프런트 비교 로직을 우회할 수 있었다. 전수 number로 통일했다.
-- **입력 검증 부재:** 음수·누락·null 파라미터가 모두 200으로 통과했다. 검증을 도입해 400으로 정상화했다.
-- **Content-Type 누락:** 한 endpoint만 text/plain을 반환했고, 이것이 거래 흐름 파싱 실패의 원인이었다. 수정을 확인했다.
-- **접근성 위반:** 버튼 라벨·이미지 대체텍스트 누락 등을 자동으로 검출했다.
+키오스크 웹앱은 서버에서 받은 명령을 폴더에 파일로 쌓아 둔다. 명령이 없을 때도 30초마다 「명령 없음」 파일을 하나씩 쓴다. 첫 화면이 뜰 때 브라우저가 파일마다 요청을 하나씩 보내고, 그 요청을 받은 웹앱이 파일을 지운다. 다 지워지면 로딩 화면이 걷히고 정상적인 홈 화면이 나온다. 그런데 다른 Web UI 테스트들은 응답을 mock으로 가로채면서 이 요청까지 가로챘고, 요청은 웹앱에 닿지 않았다. 이 요청이 서버 API와 같은 주소 아래로 가기 때문이다. 그래서 파일이 한 번도 지워지지 않았고, 5만 개 넘게 쌓였다. 첫 화면·언어 테스트는 mock 없이 테스트용 서버에 실제로 요청을 보낸다. 이 테스트들이 쌓인 파일을 하나씩 지우다가 로딩 화면에서 Timeout으로 실패했다. 지금은 실행 직전에 「명령 없음」 파일만 골라 지우고, 쌓인 명령이 너무 많으면 테스트를 진행하지 않고 「환경 오염」으로 실패시킨다.
 
-## 겪은 문제와 해결
+그래서 자동화가 실패하면, 「결함이 있나」보다 먼저 「바뀐 화면이 있는가, 테스트 스크립트가 업데이트되어야 하는가, 환경이 오염되었는가」를 본다.
 
-### 1. Mock과 실제 응답의 부정합
+## 결과를 믿을 수 있게 (뮤테이션 테스트)
 
-디바이스 없는 환경에서 Mock 응답으로 테스트하다 보니 Mock과 실제 하드웨어 응답이 미묘하게 달랐다.
+Agentic AI를 사용해서 자동화 테스트 코드를 구현하다 보면, 테스트 결과가 정말 믿을 수 있는 결과인지 반드시 확인이 필요하다.
 
-- **해결:** 에러 코드 카탈로그를 단일 출처로 정리하고, Mock에 시나리오 트리거를 심어 정상/에러 경로를 모두 재현했다. 발견한 부정합은 검출에 그치지 않고 코드 수정까지 연결했다.
-- **그 뒤(2026-09):** Mock 체계 자체를 실물 응답을 기록해 재생하는 record & replay 방식으로 다시 지었다. 손으로 만든 응답은 0건이다. 같은 스위트를 실물과 mock 양쪽에 돌려 결과가 같은지 확인하는 것까지가 원칙이 됐다. 부정합을 겪어 본 결론이다.
+### 새로 쓴 테스트를 일부러 실패시켜 봤다
 
-### 2. 늘 떠 있던 실패 → 통과 기준선
+실행 결과를 TC 시트에 자동으로 기입하는 기능을 만들 때의 일이다. 실패를 찾는 조건이, 테스트 러너가 실제로 돌려주는 결과 값이 아닌 다른 값과 비교하고 있었다. 그대로 두었다면 무엇을 돌려도 전부 통과로 적혔을 것이다. 자동화 구현 직후 결과를 일부러 실패로 바꿔 넣어 보고서야 알았다.
 
-초기엔 fail이 20건 넘게 쌓였는데, 점검 결과 단 하나도 실제 운영 결함이 아니었다(Mock 한계·타이밍). 늘 떠 있는 실패는 Regression 신호를 가리는 noise다.
+아무것도 확인하지 못하는 테스트는 다른 프로젝트에서도 나왔다. 현장 엔지니어가 쓰는 다른 사내 웹앱에 E2E 테스트를 처음 만들 때다. 테스트가 한 건도 없던 웹앱이었고, 소스 코드와 명세로 테스트 36건을 작성했다. 그중 8건에는 확인하려는 상태와 상관없이 늘 통과하는 assertion이 들어 있었다. 예를 들어 관리자 화면 제목이 「없다」는 assertion과 「보인다」는 assertion이 같은 순간에 둘 다 통과했다. 둘 다 맞을 수는 없으니, 적어도 하나는 실제 화면 상태를 확인하지 못하고 있었다.
 
-- **해결:** 환경 한계 케이스를 manual-required로 분리하고, 안정적으로 통과하는 spec만 통과 기준선으로 묶어 Regression 게이트 신뢰도를 확보했다.
+그래서 테스트를 새로 쓰면 일부러 한 번 실패시켜 보기로 했다. 틀리게 만들었는데도 통과하면, 그 테스트는 아무것도 확인하지 못하는 것이다. AI가 테스트 코드를 빨리 만들어 주는 만큼, 테스트마다 실패시켜 보는 실행을 한 번 더 한다. 앞에서 고친 QR 로그인 테스트를 QR 로그인 기능이 없는 옛 빌드에 돌려 본 것도 같은 이유다. 테스트가 실패해야 하는 상황을 만들고, 정말 실패하는지 본다.
 
-| | 초기 | 정리 후 |
-| --- | --- | --- |
-| 상시 fail | 20건+ (전부 noise) | 0 |
-| 실운영 결함 | 0 (fail 중) | — |
-| manual-required | 미분리 | 27건 별도 격리 |
+### 버튼 하나를 일부러 망가뜨렸다
 
-### 3. 환경 종속성 → Local-first 전환
+실패시켜 보기는 새로 쓴 테스트를 하나씩 확인하는 방법이다. 반대로 일부러 결함을 심으면, 테스트 묶음 전체가 손님이 겪을 고장을 잡는지 볼 수 있다. 실패 0건이 이어질 때 특히 필요하다. 실패 0건은 제품이 정말 멀쩡해서일 수도 있고, 테스트가 아무것도 확인하지 못해서일 수도 있다. 이렇게 결함을 일부러 넣어 보는 방법을 뮤테이션 테스트(mutation testing)라고 하고, 결함을 넣은 버전을 변이 버전(mutant)이라고 부른다.
 
-실 키오스크에 의존하면 장비 점유·전원 상태에 자동화가 묶였다.
+배포 파일 안의 화면 템플릿 하나를 고쳐 중국어 버튼을 고장 낸 변이 버전을 만들었다. 돌리기 전에 어떤 테스트가 실패할지 예측부터 적었다. 결과를 본 뒤에 이유를 붙이면 어떤 결과든 설명할 수 있기 때문이다.
 
-- **해결:** 앱을 로컬에서 직접 기동하도록 전환했다. 실 장비는 최종 sanity check에만 사용한다.
+첫 변이 버전은 예측이 통째로 틀렸다. 중국어 버튼에 `disabled`를 붙였는데, 웹앱의 화면 스크립트가 준비를 마치면서 이 속성을 지워 버렸다. 그런데 엉뚱한 화면 다섯 곳에서 실패가 났다. 원래 언어 바꾸기를 막아 두는 화면들이다. 공통 테스트 헬퍼가 그 화면의 「눌리지 않는 언어 버튼」을 「이미 그 언어로 바뀌어 있다」로 읽고, 바꾸지도 않은 언어의 문구를 찾다가 실패했다.
 
-### 4. 비기술 사용자 접근성
+두 번째 변이 버전은 버튼은 그대로 두고 눌렀을 때의 동작만 비웠다. 이번에는 실패 6건이 모두 「눌러도 언어가 안 바뀐다」는 같은 이유로 났다. 실제 유저가 하는 것과 같은 조작으로 잡았다.
 
-CLI는 운영·비개발 인원이 쓰기 어려웠다.
-
-- **해결:** 브라우저에서 모듈 그룹을 골라 실행하고 실시간 로그·결과를 보는 [Runner Web UI](/posts/api-runner-web-ui)를 추가했다.
-
-## 핵심 교훈
-
-> 자동화의 가치는 '통과'가 아니라 '신뢰할 수 있는 실패'에 있다. 늘 실패로 덮인 화면은 Regression 신호를 죽인다.
-
-- 화면(Web UI) 테스트에서는, 장비가 없어도 원하는 화면을 띄우려고 가짜 응답(Mock)을 고쳐 써도 된다. 하지만 API가 맞게 응답하는지 보는 테스트는 진짜 응답으로 한다. 두 트랙이 맡은 일을 나눠 둬야 결과를 믿을 수 있다.
-- 에러 코드와 스펙은 문서 한 곳에만 적는다. 코드는 그 문서를 따라야 한다. 그래야 무엇이 정답인지 코드를 뒤지지 않고 문서에서 알 수 있다.
-- 어긋난 곳을 찾으면, 찾는 데서 멈추지 말고 고치는 데까지 간다. 이번 인프라에서는 찾아낸 어긋남 5종 모두 실제로 코드를 고치는 데까지 갔다.
+두 결과를 비교해 공통 헬퍼의 허점 다섯 개를 고쳤다. 눌리지 않는 언어 버튼을 「이미 그 언어」로 보고 넘어가던 것, 다국어 테스트가 세 언어 중 하나만 맞아도 통과시키던 것 같은 허점이다. 헬퍼를 고치자 첫 변이 버전에서 나던 엉뚱한 실패가 모두 사라졌다. 실패가 줄어 테스트가 약해진 것처럼 보이지만, 첫 변이 버전은 실제 유저 시나리오상 성립하지 않아서 통과하는 것이 맞다.
 
 ## 이 자동화가 보장하지 않는 것
 
-- **27건은 자동화 밖이다**: Mock·환경 한계로 수동 검증(manual-required)에 남긴 케이스다. 자동화가 "전부"를 검증한다고 말하지 않기 위해 분리해 둔 영역이다.
-- **실 장비의 물리 동작은 대체하지 못한다**: 로컬 기동 기반이라, 실제 하드웨어 상호작용은 여전히 최종 sanity check에서 사람이 확인한다.
-- **스펙 문서 자체가 틀리면 그 오류는 잡지 못한다**: 계약 검증이 보는 것은 "스펙과 일치하는가"까지다. 스펙이 곧 정답지라, 정답지의 오류는 이 자동화의 범위 밖이다.
+- **Web UI 테스트는 대부분 서버를 실제로 부르지 않는다.** 응답을 mock으로 가로채므로 서버가 멈춰도 대부분 통과한다. 빌드마다 실제 서버에 요청을 보내는 곳은 앞 단계의 API 확인과 설정 대조, 그리고 첫 화면·언어 테스트 몇 건이다.
+- **서버 한 대, 장비 제어 프로그램 하나, 테스트 회원 한 명으로 돈다.** 키오스크 여러 대를 동시에 쓰는 상황은 아직 보지 않는다.
 
-이 인프라를 명령어 대신 버튼으로 돌리게 만든 다음 단계는 [API 실행 Web UI](/posts/api-runner-web-ui)에 적었다. 개발을 모르는 팀원도 Regression Test를 버튼으로 돌릴 수 있게 한 이야기다. 화면을 테스트하는 Web UI 트랙이 그 뒤 어디까지 넓어졌는지는 [화면 자동화 리뉴얼기](/posts/kiosk-screen-automation-renewal)로 이어진다. 그 글에는 내가 통과를 의심하게 된 이야기도 있다. 자동 테스트가 늘자 통과도 늘었다. 그런데 그중에는 믿으면 안 되는 통과가 섞여 있었다. 테스트에 쓰던 값이 실제 기기 설정과 달랐는데도 통과로 나온 일이 그 예다.
-
-그리고 2026-09, 이 두 트랙 위에 새 층이 얹혔다. 실물 응답을 기록·재생하는 공용 mock 서버, 24시간 주기의 상시 계약 검증, 그리고 젠킨스에서 새 빌드가 감지되면 diff 영향 분석→실행→시트 기입→실패 Report→Jira 초안까지 사람 손 없이 도는 자동 파이프라인이다. 트랙 구조는 그대로 두고 실행 주체가 사람에서 파이프라인으로 넓어진 것이라, 이 글에 적은 설계는 지금도 그 밑에서 그대로 돈다. 이 글의 수치들은 구축 시점 실측이다.
+테스트를 자동으로 돌리는 일은 Jenkins에 작업 하나를 만들면 된다. 어려운 일은 그 통과가 무엇을 보고 무엇을 상대로 나왔는지, 언제든 따져 볼 수 있게 만드는 것이다.

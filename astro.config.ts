@@ -33,6 +33,12 @@ export default defineConfig({
       "/posts/tc-design-automation/#%EA%B8%B0%ED%9A%8D%EC%84%9C%EA%B0%80-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8%EB%90%98%EB%A9%B4",
     "/posts/regression-and-status-sync":
       "/posts/bug-report-automation/#%EB%B2%84%EA%B7%B8%EA%B0%80-close%EB%90%98%EB%A9%B4",
+    "/posts/kiosk-screen-automation-renewal":
+      "/posts/kiosk-automation-infra/",
+    "/posts/ai-teammate-web-e2e":
+      "/posts/kiosk-automation-infra/#%EC%83%88%EB%A1%9C-%EC%93%B4-%ED%85%8C%EC%8A%A4%ED%8A%B8%EB%A5%BC-%EC%9D%BC%EB%B6%80%EB%9F%AC-%EC%8B%A4%ED%8C%A8%EC%8B%9C%EC%BC%9C-%EB%B4%A4%EB%8B%A4",
+    "/posts/kiosk-mutation-testing":
+      "/posts/kiosk-automation-infra/#%EB%B2%84%ED%8A%BC-%ED%95%98%EB%82%98%EB%A5%BC-%EC%9D%BC%EB%B6%80%EB%9F%AC-%EB%A7%9D%EA%B0%80%EB%9C%A8%EB%A0%B8%EB%8B%A4",
     // 12-11 내림(draft: true). 다시 올릴 수 있는 글이라 302(임시)로 보낸다. 다시 올릴 때는
     // 이 줄과 public/posts/<slug>/index.html 을 같이 지운다(남기면 글 주소가 이동 페이지와 겹친다).
     "/posts/repetition-to-ai-judgment-to-human": {
