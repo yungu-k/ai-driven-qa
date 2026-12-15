@@ -14,6 +14,8 @@ import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
+import MaintenanceNotice from "@/components/MaintenanceNotice.astro";
+import { MAINTENANCE } from "@/data/maintenance";
 
 const { socials, posts: postsConfig } = config;
 
@@ -96,7 +98,7 @@ const stats = [
           </li>
         ))}
       </ul>
-      <div class="mt-5">
+      {!MAINTENANCE.on && (<div class="mt-5">
         {/* 12-11 여정기 글(repetition-to-ai-judgment-to-human)을 내리며 QA Hub 글로 바꿨다 */}
         <LinkButton
           href="/posts/qa-hub/"
@@ -105,7 +107,7 @@ const stats = [
           반년 넘게 만든 QA 자동화를 팀 도구 하나로 모았다
           <IconArrowRight class="inline-block transition-transform group-hover:translate-x-0.5 rtl:-rotate-180" />
         </LinkButton>
-      </div>
+      </div>)}
       <div class="mt-6 flex items-center gap-4">
         {socials.length > 0 && <Socials />}
         <a
@@ -160,8 +162,10 @@ const stats = [
       </ul>
     </section>
 
+    {MAINTENANCE.on && <MaintenanceNotice />}
+
     {
-      featuredPosts.length > 0 && (
+      !MAINTENANCE.on && featuredPosts.length > 0 && (
         <section id="featured" class="pt-4 pb-8">
           <h2
             class="text-sm font-semibold tracking-widest text-muted-foreground uppercase"
@@ -181,7 +185,7 @@ const stats = [
     }
 
     {
-      recentPosts.length > 0 && (
+      !MAINTENANCE.on && recentPosts.length > 0 && (
         <section id="recent-posts" class="pt-4 pb-6">
           <h2
             class="text-sm font-semibold tracking-widest text-muted-foreground uppercase"
@@ -199,12 +203,12 @@ const stats = [
       )
     }
 
-    <div class="my-8 text-center">
+    {!MAINTENANCE.on && <div class="my-8 text-center">
       <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
         {t.home.allPosts}
         <IconArrowRight class="inline-block rtl:-rotate-180" />
       </LinkButton>
-    </div>
+    </div>}
   </main>
   <Footer />
 </Layout>
