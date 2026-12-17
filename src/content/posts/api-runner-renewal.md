@@ -5,7 +5,7 @@ title: 프레임워크를 안 쓴다던 결정을 몇 달 만에 뒤집었다
 subtitle: 실행 Web UI 리뉴얼
 slug: api-runner-renewal
 featured: false
-draft: false
+draft: true
 tags:
   - test-automation
 description: "화면이 셋이라 프레임워크를 버렸던 실행 UI가, 화면이 셋을 넘고 트랙이 둘이 되고 실행 주체가 사람에서 빌드 자동 감지로 늘면서 React로 갈아엎혔다. 예고했던 반대 선택이 실제로 온 기록."

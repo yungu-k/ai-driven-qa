@@ -4,7 +4,7 @@ pubDatetime: 2026-06-04T05:03:00.000Z
 title: "'장애 후 뭘 하는지 안 보인다'는 컴플레인에서 시작한 설계"
 slug: global-incident-management
 featured: false
-draft: false
+draft: true
 tags:
   - qa-process
 description: 글로벌 B2B 고객의 장애를 표준 프로세스로 대응하고, 고객 공유 Report와 내부 추적을 분리 운영하는 체계 설계기.
