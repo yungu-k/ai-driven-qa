@@ -134,7 +134,7 @@ const CONTACTS = [
       </h2>
       <ol class="mt-4 max-w-3xl border-l-2 border-accent/40">
         {
-          CAREER.map(({ company, aside, roles, isBreak }) => (
+          CAREER.map(({ company, aside, asideHref, roles, isBreak }) => (
             <li class="relative pb-5 pl-5 last:pb-0">
               <span
                 aria-hidden="true"
@@ -145,7 +145,18 @@ const CONTACTS = [
               />
               <p class:list={["font-bold", isBreak ? "text-muted-foreground" : "text-foreground"]}>
                 {company}
-                {aside && <span class="ml-1 font-normal text-muted-foreground">({aside})</span>}
+                {aside && (
+                  <span class="ml-1 font-normal text-muted-foreground">
+                    ({asideHref ? (
+                      <a
+                        href={asideHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="underline decoration-dashed underline-offset-4 transition-colors hover:text-accent"
+                      >{aside}</a>
+                    ) : aside})
+                  </span>
+                )}
               </p>
               <ul class="mt-1 space-y-0.5">
                 {roles.map(role => (
