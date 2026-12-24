@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import { careerLabel } from "@/utils/careerSpan";
-import { AI_TEAM } from "@/data/aiTeam";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import IconRss from "@/assets/icons/IconRss.svg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
@@ -46,14 +45,8 @@ const stats = [
     href: "https://github.com/yungu-k/qa-spec-kit",
   },
   { value: `${sortedPosts.length}편`, label: "실전 기록" },
-  {
-    // 수·근거 링크는 `data/aiTeam.ts` 한 곳에서 읽는다 — 세는 축(직접 설계한 AI 팀원 =
-    // 11, 역할로 세면 8)과 링크를 그 글로 거는 이유도 거기 적었다. About 이력이 같은
-    // 상수를 읽는다: 여기만 글자로 두면 채용 때 한쪽만 낡는다(About 이 5인에 남았던 일).
-    value: `AI ×${AI_TEAM.size}`,
-    label: "직접 설계한 AI 팀원",
-    href: AI_TEAM.href,
-  },
+  // 12-24 Dean: 리뉴얼 뒤 「AI ×11 · 직접 설계한 AI 팀원」 카드를 뺐다(근거 상수 data/aiTeam.ts 도 같이 지움 —
+  // git 이력에 있다). 빈자리는 채우지 않는다: 손으로 갱신할 수를 또 두면 그 수가 먼저 낡는다.
 ];
 ---
 
@@ -124,7 +117,8 @@ const stats = [
     </section>
 
     <section id="stats" class="pb-10">
-      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* 카드 셋: 넓은 화면은 한 줄 셋, 좁은 화면은 둘씩 놓되 홀수면 첫 카드를 전폭으로(마지막 줄 고아 카드 방지 — 대표 글 격자와 같은 처리) */}
+      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 max-sm:[&>li:first-child:nth-last-child(odd)]:col-span-2">
         {
           stats.map(({ value, label, href }) =>
             href ? (

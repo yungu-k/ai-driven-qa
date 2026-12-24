@@ -16,12 +16,16 @@ type CareerRole = {
 };
 type CareerCompany = {
   company: string;
+  /** 회사 이름 옆 괄호 글자. 글자로만 둔다 — 링크로 바꿀 때는 그 주소가 열리는지 먼저 확인한다. */
+  aside?: string;
   isBreak?: boolean;
   roles: CareerRole[];
 };
 export const CAREER: CareerCompany[] = [
   {
     company: "클로닉스",
+    // Dean 2026-12-24: 스핀오프 스타트업임을 드러내려고 붙인다
+    aside: "spadeone.io",
     roles: [{ title: "QA Lead", period: "2025.07 ~ 현재" }],
   },
   {
