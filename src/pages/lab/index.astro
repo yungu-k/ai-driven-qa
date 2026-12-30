@@ -3,7 +3,7 @@
 // 흐름: docs/lab-pixel-brief.md · 모양·시간표: design 규격 docs/lab-pixel-spec.md 2–4절, 시안 docs/lab-pixel-gallery-mock.html.
 // 쇼·건너뛰기·다시 왔을 때는 src/lab/pixel/intro.ts(html 에 lab-show / lab-lit / lab-fast / lab-still), 작품 목록은 src/lab/pixel/arts.ts.
 import LabLayout from "@/lab/LabLayout.astro";
-import { MUSEUM, SHOWN, metaOf, numberOf, thumbOf } from "@/lab/pixel/arts";
+import { MUSEUM, SHOWN, metaOf, thumbOf, titleOf } from "@/lab/pixel/arts";
 ---
 
 <LabLayout title={MUSEUM} description="도트 애니메이션 작품을 거는 작은 미술관" isIndex>
@@ -34,11 +34,10 @@ import { MUSEUM, SHOWN, metaOf, numberOf, thumbOf } from "@/lab/pixel/arts";
             <a href={`/lab/${a.slug}/`} data-astro-reload>
               <span class="lab-spot" aria-hidden="true" />
               <span class="lab-frame">
-                <img src={thumbOf(a.slug)} alt={`${a.title} — ${a.caption}`} width="640" height="480" loading={i < 4 ? "eager" : "lazy"} decoding="async" />
+                <img src={thumbOf(a.slug)} alt={`${titleOf(a.slug)} — ${a.caption}`} width="640" height="480" loading={i < 4 ? "eager" : "lazy"} decoding="async" />
               </span>
               <span class="lab-label">
-                <span class="lab-no">{numberOf(a.slug)}</span>
-                <span class="lab-name">{a.title}</span>
+                <span class="lab-name">{titleOf(a.slug)}</span>
                 <span class="lab-meta">{metaOf(a)}</span>
               </span>
             </a>
@@ -222,14 +221,7 @@ import { MUSEUM, SHOWN, metaOf, numberOf, thumbOf } from "@/lab/pixel/arts";
     margin-top: 20px;
     opacity: 0;
   }
-  .lab-label .lab-no {
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: var(--hall-ink-3);
-    font-variant-numeric: tabular-nums;
-  }
   .lab-label .lab-name {
-    margin-top: 6px;
     font-size: 16px;
     font-weight: 600;
     letter-spacing: -0.005em;

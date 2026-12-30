@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { ARTS, SHOWN, numberOf, thumbOf } from "../../src/lab/pixel/arts.ts";
+import { ARTS, SHOWN, thumbOf, titleOf } from "../../src/lab/pixel/arts.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const PAGES = join(ROOT, "src", "pages", "lab");
@@ -17,8 +17,8 @@ test("작품 이름(slug)이 겹치지 않고, 명판 글자에 자리표시가 
   assert.equal(new Set(ARTS.map(a => a.slug)).size, ARTS.length);
   for (const a of ARTS) {
     assert.match(a.slug, /^[a-z][a-z0-9-]*$/, a.slug);
-    assert.ok(a.title.length > 0 && a.caption.length > 5, a.slug);
-    for (const t of [a.title, a.caption]) assert.ok(!/PLACEHOLDER|TODO|lorem/i.test(t), `${a.slug}: ${t}`);
+    assert.ok(a.name.length > 0 && a.caption.length > 5, a.slug);
+    for (const t of [a.name, a.caption]) assert.ok(!/PLACEHOLDER|TODO|lorem/i.test(t), `${a.slug}: ${t}`);
   }
 });
 
@@ -64,10 +64,10 @@ test("썸네일 폴더엔 목록의 작품 것만 있다", () => {
 });
 
 // Dean 12-30 코코 숨김: 숨긴 작품이 전시실 목록·명판 번호에 끼거나, 밑줄 없는 페이지로 주소가 살아 있으면 빨강
-test("숨긴 작품은 전시실에 안 걸리고 주소(밑줄 없는 페이지)도 없다 — 번호는 걸린 것끼리 01부터", () => {
+test("숨긴 작품은 전시실에 안 걸리고 주소(밑줄 없는 페이지)도 없다 — 제목 번호는 걸린 것끼리 1부터", () => {
   for (const a of ARTS.filter(x => x.hidden)) {
     assert.ok(!SHOWN.includes(a), `${a.slug}: 숨겼는데 전시실 목록에 있다`);
     assert.ok(!existsSync(join(PAGES, `${a.slug}.astro`)), `${a.slug}: 숨겼는데 src/pages/lab/${a.slug}.astro 가 길을 만든다`);
   }
-  assert.deepEqual(SHOWN.map(a => numberOf(a.slug)), SHOWN.map((_, i) => String(i + 1).padStart(2, "0")));
+  assert.deepEqual(SHOWN.map(a => titleOf(a.slug)), SHOWN.map((_, i) => `Kong's Art ${i + 1}`));
 });

@@ -2,18 +2,19 @@
 // 도트 아트 작품 페이지 틀(/lab/<slug>/) — design 규격 docs/lab-pixel-spec.md 5절.
 //  - 작품은 화면을 꽉 채우는 host(#lab-art, position:fixed inset:0)에 그 페이지의 <script> 가 mount 한다(계약: docs/lab-pixel-brief.md).
 //  - 왼쪽 위 「← 전시실」 알약: 2.5초 동안 입력이 없으면 28% 로 옅어지고 움직이면 돌아온다. Esc 도 전시실.
-//  - 왼쪽 아래 명판 한 줄(번호 · 이름 · 기법·연도): 4초 뒤 사라지고 다시 안 나온다.
+//  - 왼쪽 아래 명판 한 줄(제목 · 기법·연도): 4초 뒤 사라지고 다시 안 나온다.
 //  - tapClose: 아무 데나 누르면 전시실(불꽃놀이 원본 동작). 스노우볼처럼 누르기가 작품 조작이면 끈다.
 //  - 전시실로 돌아가면 쇼 없이 다 켠 상태(intro.ts 가 읽는 lab.intro.seen 을 여기서 단다).
 import LabLayout from "@/lab/LabLayout.astro";
-import { artOf, metaOf, numberOf } from "@/lab/pixel/arts";
+import { artOf, metaOf, titleOf } from "@/lab/pixel/arts";
 
 type Props = { slug: string; tapClose?: boolean; /** 작품에 소리가 있으면 true — 소리 단추를 단다 */ sound?: boolean };
 const { slug, tapClose = false, sound = true } = Astro.props;
 const a = artOf(slug);
+const title = titleOf(slug);
 ---
 
-<LabLayout title={a.title} description={a.caption} paint={a.paint}>
+<LabLayout title={title} description={a.caption} paint={a.paint}>
   <div class="lab-art-host" id="lab-art" aria-hidden="true"></div>
   <a class="lab-art-back" href="/lab/" data-astro-reload
     ><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3 5 8l5 5"></path></svg>전시실</a
@@ -23,8 +24,8 @@ const a = artOf(slug);
       ><path d="M2.5 6h2.5L8.5 3v10L5 10H2.5z" fill="currentColor" stroke="none"></path><path class="on" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9"></path><path class="off" d="m10.5 6 4 4m0-4-4 4" style="display:none"></path></svg
     ><span class="lab-sr">소리</span></button
   >)}
-  <p class="lab-art-label">{numberOf(slug)}<b>{a.title}</b>{metaOf(a)}</p>
-  <h1 class="lab-sr">{a.title} — {a.caption}</h1>
+  <p class="lab-art-label"><b>{title}</b>{metaOf(a)}</p>
+  <h1 class="lab-sr">{title} — {a.caption}</h1>
   <span hidden data-lab-art-opts data-tap-close={tapClose ? "1" : "0"}></span>
 </LabLayout>
 
@@ -177,7 +178,7 @@ const a = artOf(slug);
   .lab-art-label b {
     color: #ece8e0;
     font-weight: 600;
-    margin: 0 8px 0 10px;
+    margin: 0 8px 0 0;
   }
   html.lab-idle .lab-art-back,
   html.lab-idle .lab-art-sound {

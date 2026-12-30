@@ -2,18 +2,18 @@
 import { rgb, mix, Fig } from "./raster.js";
 
 export const rng = s => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const h2 = (x, y, s) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-const sm = t => t * t * (3 - 2 * t), md = (a, n) => ((a % n) + n) % n;
+export const h2 = (x, y, s) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 1274126177); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+export const sm = t => t * t * (3 - 2 * t), md = (a, n) => ((a % n) + n) % n;
 /** 가로로 P 칸마다 이어지는 잡음 */
-function noise(x, y, cx, cy, P, s) { const n = Math.max(1, Math.round(P / cx)); x = (x / P) * n; y /= cy; const X = Math.floor(x), Y = Math.floor(y), u = sm(x - X), v = sm(y - Y), g = (a, b) => h2(md(a, n), b, s); return (g(X, Y) * (1 - u) + g(X + 1, Y) * u) * (1 - v) + (g(X, Y + 1) * (1 - u) + g(X + 1, Y + 1) * u) * v; }
-const fbm = (x, y, cx, cy, P, s, o = 4) => { let a = 0, w = 0.5, t = 0; for (let i = 0; i < o; i++) { a += w * noise(x, y, cx, cy, P, s + i * 17); t += w; w /= 2; cx /= 2; cy /= 2; } return a / t; };
+export function noise(x, y, cx, cy, P, s) { const n = Math.max(1, Math.round(P / cx)); x = (x / P) * n; y /= cy; const X = Math.floor(x), Y = Math.floor(y), u = sm(x - X), v = sm(y - Y), g = (a, b) => h2(md(a, n), b, s); return (g(X, Y) * (1 - u) + g(X + 1, Y) * u) * (1 - v) + (g(X, Y + 1) * (1 - u) + g(X + 1, Y + 1) * u) * v; }
+export const fbm = (x, y, cx, cy, P, s, o = 4) => { let a = 0, w = 0.5, t = 0; for (let i = 0; i < o; i++) { a += w * noise(x, y, cx, cy, P, s + i * 17); t += w; w /= 2; cx /= 2; cy /= 2; } return a / t; };
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const dith = (x, y) => (B4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+export const dith = (x, y) => (B4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
 /** 0..1 → 색띠. 띠가 만나는 좁은 자리만 섞는다(w) */
-const band = (cols, v, x, y, w = 0.3) => { const n = cols.length, t = Math.min(n - 1.001, Math.max(0, v * n - 0.5)), i = Math.floor(t), f = t - i, e = (f - 0.5) / w + 0.5; return cols[Math.min(n - 1, i + (e > dith(x, y) ? 1 : 0))]; };
+export const band = (cols, v, x, y, w = 0.3) => { const n = cols.length, t = Math.min(n - 1.001, Math.max(0, v * n - 0.5)), i = Math.floor(t), f = t - i, e = (f - 0.5) / w + 0.5; return cols[Math.min(n - 1, i + (e > dith(x, y) ? 1 : 0))]; };
 const C = a => a.map(rgb);
 
-class Layer { constructor(w, h) { this.w = w; this.h = h; this.px = new Uint32Array(w * h); } set(x, y, c) { x = md(Math.floor(x), this.w); y = Math.floor(y); if (y >= 0 && y < this.h) this.px[y * this.w + x] = c; } get(x, y) { return y < 0 || y >= this.h ? 0 : this.px[Math.floor(y) * this.w + md(Math.floor(x), this.w)]; } }
+export class Layer { constructor(w, h) { this.w = w; this.h = h; this.px = new Uint32Array(w * h); } set(x, y, c) { x = md(Math.floor(x), this.w); y = Math.floor(y); if (y >= 0 && y < this.h) this.px[y * this.w + x] = c; } get(x, y) { return y < 0 || y >= this.h ? 0 : this.px[Math.floor(y) * this.w + md(Math.floor(x), this.w)]; } }
 
 const SKY = C(["#17143a", "#1f1845", "#2c1d52", "#3d235c", "#532a63", "#6d3165", "#893a62", "#a6465c", "#c25755", "#da6d4f", "#ec874f", "#f7a258", "#fdbc69", "#ffd486"]);
 

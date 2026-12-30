@@ -125,11 +125,11 @@ export class Fig {
   dot(p, mat, part, i, dz = 0) { this.strip(p, p, 1, mat, part, i, i, dz); }
   /** 밝기 → 6단 색, 윤곽·역광 테 */
   resolve(o = {}) {
-    const { w, z, m, p, c } = this, I = this.i, thr = o.thr ?? 3, rim = o.rim ?? 1;
+    const { w, z, m, p, c } = this, I = this.i, thr = o.thr ?? 3, rim = o.rim ?? 1, RP = o.ramp ?? RAMP, OL = o.out ?? OUT; // ramp·out: 다른 작품이 제 색표를 끼운다(hwasan/)
     const x0 = Math.max(1, this.x0 - 1), y0 = Math.max(1, this.y0 - 1), x1 = Math.min(w - 2, this.x1 + 1), y1 = Math.min(this.h - 2, this.y1 + 1);
     for (let y = y0; y <= y1; y++) for (let x = x0, q = y * w + x; x <= x1; x++, q++) {
       if (!m[q]) {
-        if (o.line !== 0 && (m[q + 1] || m[q - w])) c[q] = OUT; // 왼쪽·아래 바깥선(해 반대쪽)
+        if (o.line !== 0 && (m[q + 1] || m[q - w])) c[q] = OL; // 왼쪽·아래 바깥선(해 반대쪽)
         continue;
       }
       let s = (I[q] * 6) | 0; const zz = z[q], P = p[q];
@@ -139,7 +139,7 @@ export class Fig {
         if (!m[R]) s = Math.max(s + 1, 4); else if (!m[U] && s < 4) s += 1;
         else if (m[R] && z[R] < zz - thr * 2.5 && p[R] !== P) s += 1; // 몸 안에서도 해 쪽 끝은 한 단 밝게
       }
-      c[q] = RAMP[m[q] * 8 + (s < 0 ? 0 : s > 5 ? 5 : s)];
+      c[q] = RP[m[q] * 8 + (s < 0 ? 0 : s > 5 ? 5 : s)];
     }
     this.x0 = x0; this.y0 = y0; this.x1 = x1; this.y1 = y1;
   }

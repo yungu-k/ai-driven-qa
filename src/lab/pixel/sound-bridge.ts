@@ -6,7 +6,8 @@
 import { audio, onSoundChange, unlock } from "@/lab/sound";
 import { createFireworksSound, type FireworksEvent } from "@/lab/pixel/fireworks-sound";
 import { startMusicBox } from "@/lab/pixel/musicbox";
-import { createCheokSound, type CheokEvent } from "@/lab/pixel/cheok/sound";
+import { createCheokSound } from "@/lab/pixel/cheok/sound";
+import { createHwasanSound } from "@/lab/pixel/hwasan/sound";
 
 const WAKE = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
 
@@ -86,9 +87,10 @@ export function musicBoxAudio() {
   };
 }
 
-/** 척준경: 장면 신호 → 소리. 녹음 한 파일(210 KB)은 소리가 켜져 있을 때만 받는다. 탭이 숨으면 멈추고 돌아오면 다음 신호부터 다시 난다 */
-export function cheokAudio(url = "/lab/sound/cheokjungyeong.mp3") {
-  let snd: ReturnType<typeof createCheokSound> | null = null;
+type SceneSound<E> = { onEvent(e: E): void; setSamples(b: AudioBuffer): void; stop(): void };
+/** 장면 신호 → 소리. 녹음 한 파일(210 KB)은 소리가 켜져 있을 때만 받는다. 탭이 숨으면 멈추고 돌아오면 다음 신호부터 다시 난다 */
+function sceneAudio<E>(create: (c: AudioContext, samples: AudioBuffer | null) => SceneSound<E>, url = "/lab/sound/cheokjungyeong.mp3") {
+  let snd: SceneSound<E> | null = null;
   let samples: AudioBuffer | null = null;
   let loading = false;
   let gone = false;
@@ -109,7 +111,7 @@ export function cheokAudio(url = "/lab/sound/cheokjungyeong.mp3") {
     if (gone || !c || document.hidden) return null;
     load(c);
     if (c.state !== "running") return null;
-    return (snd ??= createCheokSound(c, samples));
+    return (snd ??= create(c, samples));
   };
   const halt = () => {
     snd?.stop();
@@ -121,7 +123,7 @@ export function cheokAudio(url = "/lab/sound/cheokjungyeong.mp3") {
   const onVis = () => (document.hidden ? halt() : void get());
   document.addEventListener("visibilitychange", onVis);
   return {
-    onEvent: (e: CheokEvent) => get()?.onEvent(e),
+    onEvent: (e: E) => get()?.onEvent(e),
     stop() {
       gone = true;
       offGesture();
@@ -131,3 +133,8 @@ export function cheokAudio(url = "/lab/sound/cheokjungyeong.mp3") {
     },
   };
 }
+
+/** 척준경 */
+export const cheokAudio = () => sceneAudio(createCheokSound);
+/** 화산 검수 — 칼 부딪침·칼바람 녹음은 척준경과 같은 파일을 쓴다 */
+export const hwasanAudio = () => sceneAudio(createHwasanSound);

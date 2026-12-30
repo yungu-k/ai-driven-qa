@@ -1,0 +1,28 @@
+---
+// 실험실 작품 04 — 화산(Dean 12-30 「화산파의 검수들이 매화검법으로 마교와 싸우는」). 그림은 src/lab/pixel/hwasan.js, 소리는 src/lab/pixel/hwasan/sound.ts.
+// 보는 작품이라 누르기 동작은 없고, 첫 누름은 소리를 깨운다. 닫기는 알약·Esc.
+import ArtPage from "@/lab/pixel/ArtPage.astro";
+---
+
+<ArtPage slug="hwasan" />
+
+<script>
+  import { mount } from "@/lab/pixel/hwasan";
+  import { hwasanAudio } from "@/lab/pixel/sound-bridge";
+
+  let art: ReturnType<typeof mount> | null = null;
+  let snd: ReturnType<typeof hwasanAudio> | null = null;
+  function init() {
+    const host = document.getElementById("lab-art");
+    if (!host || art) return;
+    snd = hwasanAudio();
+    art = mount(host, { mode: "loop", onEvent: snd.onEvent });
+  }
+  document.addEventListener("astro:page-load", init);
+  document.addEventListener("astro:before-swap", () => {
+    art?.stop();
+    snd?.stop();
+    art = null;
+    snd = null;
+  });
+</script>
