@@ -1,0 +1,28 @@
+---
+// 실험실 작품 03 — 척준경(Dean 12-30 「고려시대 배경에서 적군들을 베어 넘기는 모습」). 그림은 src/lab/pixel/cheokjungyeong.js, 고증 근거도 그 파일 머리.
+// 소리는 src/lab/pixel/cheok/sound.ts(CC0 녹음 + 합성). 보는 작품이라 누르기 동작은 없고, 첫 누름은 소리를 깨운다. 닫기는 알약·Esc.
+import ArtPage from "@/lab/pixel/ArtPage.astro";
+---
+
+<ArtPage slug="cheokjungyeong" />
+
+<script>
+  import { mount } from "@/lab/pixel/cheokjungyeong";
+  import { cheokAudio } from "@/lab/pixel/sound-bridge";
+
+  let art: ReturnType<typeof mount> | null = null;
+  let snd: ReturnType<typeof cheokAudio> | null = null;
+  function init() {
+    const host = document.getElementById("lab-art");
+    if (!host || art) return;
+    snd = cheokAudio();
+    art = mount(host, { mode: "loop", onEvent: snd.onEvent });
+  }
+  document.addEventListener("astro:page-load", init);
+  document.addEventListener("astro:before-swap", () => {
+    art?.stop();
+    snd?.stop();
+    art = null;
+    snd = null;
+  });
+</script>

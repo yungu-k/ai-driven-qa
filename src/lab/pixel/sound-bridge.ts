@@ -6,6 +6,7 @@
 import { audio, onSoundChange, unlock } from "@/lab/sound";
 import { createFireworksSound, type FireworksEvent } from "@/lab/pixel/fireworks-sound";
 import { startMusicBox } from "@/lab/pixel/musicbox";
+import { createCheokSound, type CheokEvent } from "@/lab/pixel/cheok/sound";
 
 const WAKE = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
 
@@ -81,6 +82,52 @@ export function musicBoxAudio() {
       offChange();
       document.removeEventListener("visibilitychange", onVis);
       halt(300);
+    },
+  };
+}
+
+/** 척준경: 장면 신호 → 소리. 녹음 한 파일(210 KB)은 소리가 켜져 있을 때만 받는다. 탭이 숨으면 멈추고 돌아오면 다음 신호부터 다시 난다 */
+export function cheokAudio(url = "/lab/sound/cheokjungyeong.mp3") {
+  let snd: ReturnType<typeof createCheokSound> | null = null;
+  let samples: AudioBuffer | null = null;
+  let loading = false;
+  let gone = false;
+  const load = (c: AudioContext) => {
+    if (samples || loading) return;
+    loading = true;
+    fetch(url)
+      .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+      .then(b => c.decodeAudioData(b))
+      .then(b => {
+        samples = b;
+        snd?.setSamples(b);
+      })
+      .catch(() => (loading = false)); // 못 받으면 합성 소리만으로 돈다. 다음 신호에 다시 받아 본다
+  };
+  const get = () => {
+    const c = audio();
+    if (gone || !c || document.hidden) return null;
+    load(c);
+    if (c.state !== "running") return null;
+    return (snd ??= createCheokSound(c, samples));
+  };
+  const halt = () => {
+    snd?.stop();
+    snd = null;
+  };
+  unlock(); // 전시실에서 눌러 들어왔으면 바로 나는 브라우저가 있다. 막히면 첫 누름에 깨어난다
+  const offGesture = onFirstGestures(() => void get());
+  const offChange = onSoundChange(on => (on ? void get() : halt()));
+  const onVis = () => (document.hidden ? halt() : void get());
+  document.addEventListener("visibilitychange", onVis);
+  return {
+    onEvent: (e: CheokEvent) => get()?.onEvent(e),
+    stop() {
+      gone = true;
+      offGesture();
+      offChange();
+      document.removeEventListener("visibilitychange", onVis);
+      halt();
     },
   };
 }

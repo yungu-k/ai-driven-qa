@@ -13,6 +13,12 @@ export type Art = {
   year: number;
   /** 작품 페이지 첫 페인트 바탕색(캔버스가 뜨기 전). 없으면 밤하늘(--lab-night) — 불꽃놀이는 하늘이 같아야 페이드인이 안 보인다 */
   paint?: string;
+  /**
+   * 숨김 — 전시실에 안 걸고 주소도 없앤다(404). 그림·모듈·썸네일은 저장소에 남겨 되살릴 수 있게.
+   * 숨긴 작품의 페이지는 src/pages/lab/_<slug>.astro(밑줄로 시작하면 Astro 가 길을 안 만든다).
+   * 되살리기: 이 칸을 지우고 파일 이름에서 밑줄을 뗀다. 명판 번호는 걸린 작품끼리 다시 센다.
+   */
+  hidden?: boolean;
 };
 
 export const ARTS: Art[] = [
@@ -36,15 +42,27 @@ export const ARTS: Art[] = [
     caption: "메밀꽃 들판, 그루터기 위에 앉은 살구색 푸들",
     year: 2026,
     paint: "#8f9aab",
+    hidden: true, // Dean 12-30: 「숨김처리해줘… 너무 망한 작품」
+  },
+  {
+    // Dean 12-30: 「고려시대 배경에서 적군들을 베어 넘기는 모습」. 근거는 『고려사』 권96 윤관 열전(cheokjungyeong.js 머리)
+    slug: "cheokjungyeong",
+    title: "척준경",
+    caption: "1108년 정월 해 질 녘, 눈 덮인 골짜기에서 겹겹의 포위를 홀로 베어 뚫는 고려 무장 척준경",
+    year: 2026,
+    paint: "#b98d9f", // 눈보라 빛 = cheokjungyeong.js 의 export paint(검사가 맞댄다)
   },
 ];
+
+/** 전시실에 걸린 작품(숨김 뺀 것) — 전시실·명판 번호는 이것만 본다 */
+export const SHOWN: Art[] = ARTS.filter(a => !a.hidden);
 
 /** 미술관 이름(Dean 11-27: 「실험실」 빼고 「Kong의 도트 아트 미술관」, 미술관은 영어로) — 탭 제목·전시 제목이 이 하나를 쓴다 */
 export const MUSEUM = "Kong's Pixel Art Museum";
 
 export const thumbOf = (slug: string) => `/lab/pixel/${slug}.webp`;
-/** 명판 번호 01, 02 … (목록 순서) */
-export const numberOf = (slug: string) => String(ARTS.findIndex(a => a.slug === slug) + 1).padStart(2, "0");
+/** 명판 번호 01, 02 … (걸린 작품 목록 순서 — 숨긴 작품은 번호를 안 차지한다) */
+export const numberOf = (slug: string) => String(SHOWN.findIndex(a => a.slug === slug) + 1).padStart(2, "0");
 /** 명판 셋째 줄(기법 · 연도) — design 규격 2절 */
 export const metaOf = (a: Art) => `도트 애니메이션 · ${a.year}`;
 export const artOf = (slug: string): Art => {

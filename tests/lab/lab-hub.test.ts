@@ -5,13 +5,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { ARTS, thumbOf } from "../../src/lab/pixel/arts.ts";
+import { ARTS, SHOWN, numberOf, thumbOf } from "../../src/lab/pixel/arts.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const PAGES = join(ROOT, "src", "pages", "lab");
+// 숨긴 작품은 밑줄 붙은 파일 — Astro 가 길을 안 만든다(arts.ts hidden 칸)
+const pageOf = (a: { slug: string; hidden?: boolean }) => `${a.hidden ? "_" : ""}${a.slug}.astro`;
 
 test("작품 이름(slug)이 겹치지 않고, 명판 글자에 자리표시가 없다", () => {
-  assert.ok(ARTS.length >= 2, "작품이 둘보다 적다 — 목록이 비었나");
+  assert.ok(SHOWN.length >= 2, "걸린 작품이 둘보다 적다 — 목록이 비었나");
   assert.equal(new Set(ARTS.map(a => a.slug)).size, ARTS.length);
   for (const a of ARTS) {
     assert.match(a.slug, /^[a-z][a-z0-9-]*$/, a.slug);
@@ -25,7 +27,7 @@ const THUMB_MAX = 100 * 1024;
 
 test("작품마다 페이지·mount 모듈(.ts 또는 .js)·썸네일(100 KB 이하)이 있다", () => {
   for (const a of ARTS) {
-    assert.ok(existsSync(join(PAGES, `${a.slug}.astro`)), `페이지 없음 src/pages/lab/${a.slug}.astro`);
+    assert.ok(existsSync(join(PAGES, pageOf(a))), `페이지 없음 src/pages/lab/${pageOf(a)}`);
     const mod = [".ts", ".js"].map(e => join(ROOT, "src", "lab", "pixel", `${a.slug}${e}`)).find(existsSync);
     assert.ok(mod, `모듈 없음 src/lab/pixel/${a.slug}.ts|.js`);
     const src = readFileSync(mod, "utf8");
@@ -49,7 +51,7 @@ test("design 시안을 옮긴 .js 작품은 시안과 글자까지 같다", () =
 });
 
 test("실험실 페이지는 갤러리(index)와 작품 페이지뿐이다 — 옛 게임 페이지가 남지 않는다", () => {
-  const want = new Set(["index.astro", ...ARTS.map(a => `${a.slug}.astro`)]);
+  const want = new Set(["index.astro", ...ARTS.map(pageOf)]);
   const extra = readdirSync(PAGES).filter(f => !want.has(f));
   assert.deepEqual(extra, []);
 });
@@ -59,4 +61,13 @@ test("썸네일 폴더엔 목록의 작품 것만 있다", () => {
   if (!existsSync(dir)) return;
   const slugs = new Set(ARTS.map(a => a.slug));
   for (const f of readdirSync(dir)) assert.ok(slugs.has(f.replace(/\.webp$/, "")), `목록에 없는 썸네일 ${f}`);
+});
+
+// Dean 12-30 코코 숨김: 숨긴 작품이 전시실 목록·명판 번호에 끼거나, 밑줄 없는 페이지로 주소가 살아 있으면 빨강
+test("숨긴 작품은 전시실에 안 걸리고 주소(밑줄 없는 페이지)도 없다 — 번호는 걸린 것끼리 01부터", () => {
+  for (const a of ARTS.filter(x => x.hidden)) {
+    assert.ok(!SHOWN.includes(a), `${a.slug}: 숨겼는데 전시실 목록에 있다`);
+    assert.ok(!existsSync(join(PAGES, `${a.slug}.astro`)), `${a.slug}: 숨겼는데 src/pages/lab/${a.slug}.astro 가 길을 만든다`);
+  }
+  assert.deepEqual(SHOWN.map(a => numberOf(a.slug)), SHOWN.map((_, i) => String(i + 1).padStart(2, "0")));
 });
